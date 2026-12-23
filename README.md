@@ -8,7 +8,7 @@ A third-person action game that runs in the browser, with nothing to install. Sp
 
 It needs a browser with WebGL 2 (current Chrome, Edge, Firefox or Safari). On a weak computer, pause and set Graphics to Low.
 
-On a phone, hold it sideways. On an iPhone, use Share, then Add to Home Screen, to play in full screen.
+On a phone the game is always in landscape, even with the rotation lock on. The menu has a Full screen button. iPhones only allow full screen from a Home Screen icon, so there the button shows how to add one.
 
 ## The rounds
 
