@@ -1,5 +1,7 @@
 # Unrender
 
+**[Play it now](https://mjjaber.github.io/unrender/)**
+
 ![A jet flying at a giant armored beast in a neon city](site/cover.jpg)
 
 A third-person action game that runs in the browser, with nothing to install. Sprint up skyscrapers, fly, slow time, reflect bullets with a katana, hijack a car, turn it into a jet, and bring down buildings and a giant called Ashmaw.
