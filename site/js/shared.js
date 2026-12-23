@@ -2,12 +2,13 @@
 import * as T from 'three';
 
 export const TILE = 960;          // the city repeats every 960 m: fly far enough and the simulation loops
-export const G = { ts: 1, time: 0, wtime: 0, quality: null, enemies: [], shake: 0, hitstop: 0, state: 'menu' };
+export const G = { air: 2, ts: 1, time: 0, wtime: 0, quality: null, enemies: [], shake: 0, hitstop: 0, state: 'menu' };
 
 export const U = {
   uTime: { value: 0 }, uWT: { value: 0 },
   uCam: { value: new T.Vector3() },           // camera, world space
   uCamT: { value: new T.Vector3() },          // camera, wrapped into the tile (keeps precision far out)
+  uGold: { value: 0 },
   uSun: { value: new T.Vector3(0.10, 0.235, -1).normalize() },
   uZen: { value: new T.Vector3() }, uHaz: { value: new T.Vector3() }, uGlo: { value: new T.Vector3() }, uSunC: { value: new T.Vector3() }, // the sky of the moment, see mood.js
   uAlarm: { value: 0 }, uRainK: { value: 0 }, uEco: { value: 0 }, // 1 = the red sky of a fight; how hard it rains

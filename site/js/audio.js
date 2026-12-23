@@ -1,15 +1,16 @@
-// Sound. Every effect and all six tracks were made for this game by the scripts in tools/audio, then played from files here.
+// Sound. Every effect and all ten tracks were made for this game by the scripts in tools/audio, then played from files here.
 import * as T from 'three';
 import { G, clamp, lerp } from './shared.js';
 const DIR = 'assets/sound/', get = async (f, k) => { const r = await fetch(DIR + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r[k](); };
-/** The soundtrack: name, and the second where its first drop lands. The last one belongs to the giant. */
-export const TRACKS = [['Neon Arteries', 15], ['Chrome Teeth', 9.14], ['Zero Hour', 11.03], ['Acid Rain', 14.12], ['Night Circuit', 15.74], ['Iron Choir', 12.8]];
+/** The soundtrack: name, and the second where its first drop lands. */
+export const TRACKS = [['Neon Arteries', 15], ['Chrome Teeth', 9.14], ['Zero Hour', 11.03], ['Acid Rain', 14.12], ['Night Circuit', 15.74], ['Iron Choir', 12.8], ['Razor Line', 15.74], ['Overclock', 13.43], ['Skywall', 14.33], ['Black Voltage', 18.82]];
+const POOL = [0, 1, 2, 3, 4, 6, 7, 8, 9]; // the giant keeps his own
 const GAP = { shot: .045, hit: .03, kill: .04, foot: .05, clang: .04, whiz: .07, boom: .06, swing: .05, warn: .09, spider: .11, crash: .08, grind: .06, zap: .05, shield: .06, blink: .05 }, right = new T.Vector3(), d = new T.Vector3();
 
 export class Sound {
   constructor() { this.on = false; this.muted = false; this.heat = 0; this.vol = .8; this.mvol = .8; this.raw = {}; this.live = 0; this.last = {}; this.take = {}; this.cur = null; this.old = []; this.buf = {}; this.bag = []; this.track = -1; this.played = []; }
   /** Fetches the files while the player is still in the menu. */
-  preload() { this.fxFile ||= Promise.all([get('fx.mp3', 'arrayBuffer'), get('fx.json', 'json')]); this.fxFile.catch(() => { this.fxFile = null; }); this.file(this.first ??= Math.floor(Math.random() * 5)).catch(() => {}); }
+  preload() { this.fxFile ||= Promise.all([get('fx.mp3', 'arrayBuffer'), get('fx.json', 'json')]); this.fxFile.catch(() => { this.fxFile = null; }); this.file(this.first ??= [6, 7, 9][Math.floor(Math.random() * 3)]).catch(() => {}); }
   file(i) { this.raw[i] ||= get(`track${i + 1}.mp3`, 'arrayBuffer'); this.raw[i].catch(() => { delete this.raw[i]; }); return this.raw[i]; }
   decode(b) { return new Promise((ok, no) => { const p = this.ctx.decodeAudioData(b, ok, no); p?.then?.(ok, no); }); }
   start() {
@@ -86,8 +87,8 @@ export class Sound {
     const o = this.cur; if (o) { o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + fade); o.s.stop(t + fade + .1); o.s.onended = () => { o.g.disconnect(); this.old = this.old.filter(q => q !== o); }; this.old.push(o); } g.gain.setValueAtTime(o || from ? 0 : 1, t); g.gain.linearRampToValueAtTime(1, t + Math.min(fade, 1.2)); s.start(t, from); this.cur = { s, g, pos: from, len: b.duration }; this.track = i; this.nxt = null; this.played.push(i); G.onTrack?.(this.title);
   }
   /** What comes next: every track once, in a new order each time, never one twice in a row. */
-  /** A shuffled round of all five; none comes back until at least two others have played. */
-  pickNext() { if (!this.bag.length) { const last = [...this.played.slice(-2), this.track], all = [0, 1, 2, 3, 4], mix = l => l.map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]); this.bag = this.played.length < 2 ? mix(all.filter(k => k !== this.track)) : [...mix(all.filter(k => !last.includes(k))), ...mix(all.filter(k => last.includes(k) && k !== this.track))]; } const i = this.bag.shift(); return i === this.track && this.bag.length ? this.pickNext() : i === this.track ? (i + 1) % 5 : i; }
+  /** A shuffled round of all of them; none comes back until at least two others have played. */
+  pickNext() { if (!this.bag.length) { const last = [...this.played.slice(-2), this.track], all = POOL, mix = l => l.map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]); this.bag = this.played.length < 2 ? mix(all.filter(k => k !== this.track)) : [...mix(all.filter(k => !last.includes(k))), ...mix(all.filter(k => last.includes(k) && k !== this.track))]; } const i = this.bag.shift(); return i === this.track && this.bag.length ? this.pickNext() : i === this.track ? POOL[(POOL.indexOf(i) + 1) % POOL.length] : i; }
   skip() { if (this.on) this.go(this.nxt ?? this.pickNext(), 0, 1.5); }
   /** A boss brings his own track, straight to the drop. */
   boss(i) { if (this.on && this.track !== i) this.go(i, Math.max(0, TRACKS[i][1] - 2.2), 1.6); this.bag = this.bag.filter(k => k !== i); }

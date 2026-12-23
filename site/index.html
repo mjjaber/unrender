@@ -216,10 +216,10 @@ dd{text-shadow:0 0 3px #0b1716,0 1px 8px #0b1716}
 
 <section id="menu" class="panel"><div class="in">
   <h1 data-t="UNRENDER"><span>UNRENDER</span></h1>
-  <p>Fight the bots, and a hunter comes for you. Beat all three hunters, and Ashmaw wakes up.</p>
+  <p>Fight the bots, and a hunter comes for you. Beat all three hunters, and Ashmaw wakes up. Or run the Skywalls, wall to wall, to the crown of the city.</p>
   <div class="load"><i id="bar"></i></div>
   <div class="seg diff" role="group" aria-label="Difficulty"><button data-d="story">Story</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div>
-  <div class="go"><button id="play" disabled>Loading</button><button id="sun" class="alt" disabled>Fight Ashmaw</button><button id="full" class="alt fsb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div>
+  <div class="go"><button id="play" disabled>Loading</button><button id="climb" class="alt" disabled>Skywalls</button><button id="sun" class="alt" disabled>Fight Ashmaw</button><button id="full" class="alt fsb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div>
   <p id="padmsg" hidden></p>
   <p id="cont" hidden>Your progress is saved. Play picks up from there.</p>
   <p id="err"></p>
@@ -241,11 +241,11 @@ dd{text-shadow:0 0 3px #0b1716,0 1px 8px #0b1716}
 
 <section id="pause" class="panel" hidden><div class="in">
   <h2>Paused</h2>
-  <div class="go"><button id="resume">Resume</button><button id="sun2" class="alt">Fight Ashmaw</button><button id="restart" class="alt">Start over</button><button id="full2" class="alt fsb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div>
+  <div class="go"><button id="resume">Resume</button><button id="climb2" class="alt">Skywalls</button><button id="sun2" class="alt">Fight Ashmaw</button><button id="restart" class="alt">Start over</button><button id="full2" class="alt fsb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div>
   <div class="opts">
     <div>Graphics<div class="seg" style="margin-top:6px"><button data-q="auto">Auto</button><button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high">High</button><button id="fpsb" aria-pressed="false">Show frame rate</button></div></div>
     <div>Difficulty<div class="seg" style="margin-top:6px"><button data-d="story">Story</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div></div>
-    <div id="sunb" hidden></div>
+    <div id="sunb" hidden></div><div id="climbb" hidden></div>
     <div id="pw" hidden>Your powers<ul id="powers"></ul></div>
     <label>Look speed<input id="sens" type="range" min=".3" max="2.5" step=".05" value="1"></label>
     <label>Volume<input id="vol" type="range" min="0" max="1" step=".05" value=".8"></label>

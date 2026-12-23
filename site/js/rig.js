@@ -30,7 +30,7 @@ void main(){
 }`;
 const CHAR_FS = /* glsl */`
 varying vec3 vN, vW, vB; varying float vJ; varying vec2 vT;
-uniform int uStyle; uniform vec3 uBase, uAccent; uniform float uHit, uDis, uWarn, uGlow, uHero;
+uniform int uStyle; uniform vec3 uBase, uAccent; uniform float uGold, uHit, uDis, uWarn, uGlow, uHero;
 ${GLSL}
 const vec3 ICE = vec3(.56,.90,1.);
 void main(){
@@ -54,7 +54,7 @@ void main(){
   } else if(uStyle == 3){                // glowing parts: visor, lights
     base = vec3(0.); em += uAccent*(1.6+uGlow*2.5);
   } else if(uStyle == 4){                // blade
-    base = vec3(.10); refl = 1.3; spec = 2.2; gloss = 90.; float ed = smoothstep(.55,1.,vT.x); em += ICE*(ed*(.55+uGlow*2.6)+uGlow*.35);
+    base = vec3(.10); refl = 1.3; spec = 2.2; gloss = 90.; float ed = smoothstep(.55,1.,vT.x); em += mix(ICE,vec3(1.,.62,.20),uGold)*(ed*(.55+uGlow*2.6+uGold*.5)+uGlow*.35);
   } else if(uStyle == 5){                // enemy: chalk mannequin with nothing where the face should be
     float grain = vnoise(vB.xy*60.+vB.z*40.); base = mix(uBase*(.80+.3*grain), vec3(.012), vJ); refl = .10; gloss = 18.; spec = .25;
     float crack = smoothstep(.030,.0,abs(vnoise(vB.xy*9.+vB.z*7.)-.5)); base *= 1.-.75*crack; em += uAccent*crack*(.10+.9*uWarn)*(1.-vJ);

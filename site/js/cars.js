@@ -89,7 +89,7 @@ export class Cars {
     const P = G.player, R = this.ride; if (!R) return; const f = this.fwd(R); this.ride = null; this.root.visible = false; this.hideHero(false); P.b.hx = .38; P.b.hy = .92; G.snd.engine(0); P.up.set(0, 1, 0); P.wantFwd.set(f.x, 0, f.z).normalize(); P.fwd.copy(P.wantFwd); P.camI = false; const at = P.p.clone();
     if (crash) { G.fx.burst(at, 60, 16, HOT, { life: 1.3, s1: .3 }); G.fx.ring(at, UP, 12, ICE, .6); } else { const g = this.park(at.x, at.y - HY, at.z, R.yaw + Math.PI, R.seed); if (this.mine === null && Math.abs(at.y - SITES.start.y) < 3) this.mine = g; }
     if (crash) { P.st = 'air'; P.p.y += 1.6; P.v.copy(f).multiplyScalar(10); P.v.y += 6; }
-    else { let ok = false; for (const s of [-1, 1, 0]) { const x = at.x + Math.cos(R.yaw) * 1.75 * s, z = at.z - Math.sin(R.yaw) * 1.75 * s, y = at.y - HY + .95 + (s ? 0 : 1.4); if (![-.4, .4].some(d => inside(x + d, y, z) || inside(x, y, z + d))) { P.p.set(x, y + .02, z); ok = true; break; } } if (!ok) P.p.y += 1.8; P.st = 'air'; P.v.multiplyScalar(.35); P.v.y = 5; if (P.speed > 12) P.mo.flip(); } P.inv = Math.max(P.inv, .5); P.air = 0; P.jumps = 2; this.cd = .5;
+    else { let ok = false; for (const s of [-1, 1, 0]) { const x = at.x + Math.cos(R.yaw) * 1.75 * s, z = at.z - Math.sin(R.yaw) * 1.75 * s, y = at.y - HY + .95 + (s ? 0 : 1.4); if (![-.4, .4].some(d => inside(x + d, y, z) || inside(x, y, z + d))) { P.p.set(x, y + .02, z); ok = true; break; } } if (!ok) P.p.y += 1.8; P.st = 'air'; P.v.multiplyScalar(.35); P.v.y = 5; if (P.speed > 12) P.mo.flip(); } P.inv = Math.max(P.inv, .5); P.air = 0; P.jumps = G.air; this.cd = .5;
   }
   fwd(R) { return new V3(-Math.sin(R.yaw) * Math.cos(R.pitch), Math.sin(R.pitch), -Math.cos(R.yaw) * Math.cos(R.pitch)); }
 

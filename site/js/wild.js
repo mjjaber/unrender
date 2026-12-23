@@ -11,7 +11,7 @@ const FACES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 // ---------- light rails ----------
 /** Corners are street crossings; the height of each line is searched for until nothing stands in its way. */
-class Rail {
+export class Rail {
   constructor(name, hue, pts, closed, solve = true) {
     this.name = name; this.hue = hue; this.closed = closed; const c = new T.CatmullRomCurve3(pts, closed, 'centripetal'), L = c.getLength(), n = this.n = Math.round(L / 1.6); this.len = L; const q = c.getSpacedPoints(n); if (closed) q.pop(); this.p = q; this.step = L / n;
     if (solve) { const base = q.map(v => v.y), bad = () => { let b = 0; for (let i = 0; i < q.length; i += 2) { const v = q[i]; if (inside(v.x, v.y, v.z) || inside(v.x, v.y + 1.2, v.z) || inside(v.x, v.y + 2.4, v.z) || inside(v.x + .8, v.y + 1, v.z) || inside(v.x - .8, v.y + 1, v.z) || inside(v.x, v.y + 1, v.z + .8) || inside(v.x, v.y + 1, v.z - .8)) b++; } return b; }; let best = 1e9, keep = null;
@@ -115,7 +115,7 @@ export class Wild {
   get peace() { return this.got >= QUIET.length; }
   /** Bounces the hero off a jellyfish he falls on. */
   bounce(P) {
-    if (P.st !== 'air' || P.v.y > 1 || P.dead) return false; const f = P.p.y - P.b.hy; for (let i = 0; i < JELLIES.length; i++) { const j = JELLIES[i], x = wrapD(P.p.x - j.x), z = wrapD(P.p.z - j.z); if (x * x + z * z > (j.r * 1.12) ** 2) continue; const top = jellyY(j) + j.r * .55 * (1 - .5 * (x * x + z * z) / (j.r * j.r)); if (f < top + .4 && f > top - 1.6 - Math.max(0, -P.v.y) * .03) { j.hit = 0; const c = new V3(P.p.x, f, P.p.z), hard = P.slam; P.p.y = top + P.b.hy + .45; P.v.y = hard ? 52 : 31; P.jumps = 2; P.slam = false; P.air = .2; const col = [.6, .9, 1]; G.fx.ring(c, UP, j.r * 1.4, col, .6); G.fx.ring(c, UP, j.r * .8, [1, .6, .7], .5); G.fx.burst(c, 22, 9, col, { up: 6, g: 5, life: 1.2 }); G.snd.jelly(j.r); P.mo.flip(); P.addFocus(12); return true; } } return false;
+    if (P.st !== 'air' || P.v.y > 1 || P.dead) return false; const f = P.p.y - P.b.hy; for (let i = 0; i < JELLIES.length; i++) { const j = JELLIES[i], x = wrapD(P.p.x - j.x), z = wrapD(P.p.z - j.z); if (x * x + z * z > (j.r * 1.12) ** 2) continue; const top = jellyY(j) + j.r * .55 * (1 - .5 * (x * x + z * z) / (j.r * j.r)); if (f < top + .4 && f > top - 1.6 - Math.max(0, -P.v.y) * .03) { j.hit = 0; const c = new V3(P.p.x, f, P.p.z), hard = P.slam; P.p.y = top + P.b.hy + .45; P.v.y = hard ? 52 : 31; P.jumps = G.air; P.slam = false; P.air = .2; const col = [.6, .9, 1]; G.fx.ring(c, UP, j.r * 1.4, col, .6); G.fx.ring(c, UP, j.r * .8, [1, .6, .7], .5); G.fx.burst(c, 22, 9, col, { up: 6, g: 5, life: 1.2 }); G.snd.jelly(j.r); P.mo.flip(); P.addFocus(12); return true; } } return false;
   }
   update(dt, cam) {
     const P = G.player; let touched = false; if ((this.cT = (this.cT || 0) - G.rdt) <= 0 || !this.cP || this.cP.distanceTo(cam) > 40) { this.cT = .7; (this.cP ||= new V3()).copy(cam); this.cull(cam); } JELLIES.forEach((j, i) => { if (j.hit < 3) { j.hit += dt; const k = this.jL.indexOf(i), s = Math.exp(-j.hit * 2.6) * Math.cos(j.hit * 11); this.jB[i * 2 + 1] = s; if (k >= 0) this.jg.attributes.iB.setY(k, s); touched = true; } }); if (touched) this.jg.attributes.iB.needsUpdate = true;

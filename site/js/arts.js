@@ -157,7 +157,7 @@ export const MOVES = {
       S.still += dt; if (S.still > .75) S.d = 0; P.v.copy(S.dir).multiplyScalar(88); S.went = true; a.copy(S.dir).setY(0); if (a.lengthSq() > .02) P.wantFwd.copy(a.normalize()); S.rot[0] += S.sg * 19 * dt; if ((S.next -= dt) <= 0) { S.next = .055; this.fx.ghost(S.k % 2 ? ICE : PETAL, .4); }
     },
     pose(S, P, Z) { Z.want(S.still < .10 ? POSE.stag : POSE.tuck, 30); Z.want({ B: [-.7, .4, .3], E: [0, 0, 1] }, 20); },
-    done(S, P) { P.v.copy(S.dir).multiplyScalar(20); P.v.y = Math.max(P.v.y, 13); P.st = 'air'; P.air = .2; P.jumps = 2; P.mo.flip(false); } },
+    done(S, P) { P.v.copy(S.dir).multiplyScalar(20); P.v.y = Math.max(P.v.y, 13); P.st = 'air'; P.air = .2; P.jumps = G.air; P.mo.flip(false); } },
 
   // Flight turned into a corkscrew of light that anything in the way has to survive.
   helix: { n: 'Double helix', d: 1.3, trail: 1, 

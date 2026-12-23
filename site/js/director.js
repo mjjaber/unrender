@@ -8,9 +8,9 @@ const V3 = T.Vector3, UP = new V3(0, 1, 0);
 
 /** need: how many bots, live: how many at once, kinds: who comes, sky: who comes when he is up in the air. */
 export const ROUNDS = [
-  { need: 10, live: 4, kinds: ['gun', 'blade', 'gun', 'blade', 'blade'], sky: 'drone', boss: 'kuroha', call: 'Fight the bots', hunt: 'Kuroha is hunting you', beat: 'Kuroha is down', music: 1 },
-  { need: 15, live: 5, kinds: ['crawl', 'stalk', 'crawl', 'stalk', 'crawl'], sky: 'drone', boss: 'tetsu', call: 'New bots. Some climb, some vanish.', hunt: 'Tetsu is hunting you', beat: 'Tetsu is down', music: 2 },
-  { need: 20, live: 6, kinds: ['guard', 'heavy', 'bomber', 'guard', 'stalk', 'bomber'], sky: 'bomber', boss: 'warden', call: 'Heavy bots. Get behind their shields.', hunt: 'The Warden is hunting you', beat: 'The Warden is down', music: 3 },
+  { need: 10, live: 4, kinds: ['gun', 'blade', 'gun', 'blade', 'blade'], sky: 'drone', boss: 'kuroha', call: 'Fight the bots', hunt: 'Kuroha is hunting you', beat: 'Kuroha is down', music: 6 },
+  { need: 15, live: 5, kinds: ['crawl', 'stalk', 'crawl', 'stalk', 'crawl'], sky: 'drone', boss: 'tetsu', call: 'New bots. Some climb, some vanish.', hunt: 'Tetsu is hunting you', beat: 'Tetsu is down', music: 9 },
+  { need: 20, live: 6, kinds: ['guard', 'heavy', 'bomber', 'guard', 'stalk', 'bomber'], sky: 'bomber', boss: 'warden', call: 'Heavy bots. Get behind their shields.', hunt: 'The Warden is hunting you', beat: 'The Warden is down', music: 7 },
 ];
 const NUM = ['One', 'Two', 'Three'];
 export const POWERS = ['Your third slash throws a blade wave.', 'Slow motion lasts almost twice as long.', 'Super speed runs straight through enemies.', 'Reflected bullets split between targets.', 'Every kill heals you.'];
@@ -61,7 +61,7 @@ export class Director {
   hold() { this.foes.clear(); this.boss = null; if (this.stage === 'boss' || this.stage === 'hunt') this.set('hunt'); else if (this.stage === 'bots') { const k = this.kills; this.set('bots'); this.kills = k; } }
 
   update(dt) {
-    const P = G.player, foes = this.foes; this.t += dt; if (this.crack) { const k = this.crack; k.t += dt; U.uBreaks.value[k.i].w = Math.min(80, 1 + k.t * 34); if (k.t > 3) this.crack = null; }
+    const P = G.player, foes = this.foes; if (G.climb?.busy) { if (!this.held) { this.held = true; this.hold(); wipeBullets(); } G.snd.heat = lerp(G.snd.heat, .95, 1 - Math.exp(-1.2 * dt)); return; } this.held = false; this.t += dt; if (this.crack) { const k = this.crack; k.t += dt; U.uBreaks.value[k.i].w = Math.min(80, 1 + k.t * 34); if (k.t > 3) this.crack = null; }
     if (G.sun?.on) { G.snd.heat = lerp(G.snd.heat, G.sun.alive ? 1 : .3, 1 - Math.exp(-1.2 * dt)); return; } let heat = .35;
     if (this.stage === 'bots') { this.tell(`Round ${NUM[this.round].toLowerCase()}`, this.R.call); heat = .75; if (this.t > 1.6) this.bots(dt, this.R, this.R.live + G.diff.extra, this.R.need - this.kills, false); }
     else if (this.stage === 'hunt') { heat = .9; if (this.t > .9 && !P.dead) this.tell(this.R.hunt, "You can't outrun this one"); if (this.t > 1.5 && !P.dead) { this.arrive(); this.set('boss'); } }

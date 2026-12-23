@@ -92,7 +92,7 @@ export class FX {
     const C = this.cubes; C.begin();
     const ps = this.parts; let j = 0;
     for (let i = 0; i < ps.length; i++) { const p = ps[i]; p.t += dt; if (p.t >= p.life) continue; const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d - p.g * dt; p.vz *= d; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < .03) { p.y = .03; p.vy *= -.35; } const k = 1 - p.t / p.life; C.put(p.x, p.y, p.z, p.s * (.35 + .65 * k), p.vx, p.vy, p.vz, p.st, p.c, p.k * k); ps[j++] = p; } ps.length = j;
-    G.extras?.draw(C); G.player?.arts?.draw(C); G.drawBullets?.(C); C.end();
+    G.extras?.draw(C); G.climb?.draw(C); G.player?.arts?.draw(C); G.drawBullets?.(C); C.end();
     this.blade.update(pdt); for (const s of this.streaks) s.update(dt);
     const step = (l, f, d) => { for (const m of l) if (m.visible) { m.t += d; const k = m.t / m.life; if (k >= 1) m.visible = false; else { m.material.uniforms.uK.value = k; f(m, k); } } };
     step(this.arcs, (m, k) => {}, pdt); step(this.rings, (m, k) => m.scale.setScalar(m.r * (1 - (1 - k) ** 3) + .01), dt); step(this.flash, (m, k) => { m.quaternion.copy(cam.quaternion); m.rotateZ(m.roll); m.scale.setScalar(m.r * (.6 + .6 * k)); }, pdt);

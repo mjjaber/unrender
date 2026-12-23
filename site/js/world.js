@@ -137,6 +137,10 @@ function generate() {
 }
 generate();
 
+/** Makes a box solid without drawing it here. pad: how far it will move. */
+export function solid(b, pad = 0) { for (let i = Math.floor((b.x - b.hx - pad) / CELL); i <= Math.floor((b.x + b.hx + pad) / CELL); i++) for (let j = Math.floor((b.z - b.hz - pad) / CELL); j <= Math.floor((b.z + b.hz + pad) / CELL); j++) grid[((i % CN) + CN) % CN * CN + ((j % CN) + CN) % CN].push(b); }
+export function unsolid(b) { for (const c of grid) { const i = c.indexOf(b); if (i >= 0) c.splice(i, 1); } }
+
 // ---------- collision ----------
 let stamp = 1; const near = []; let nearN = 0;
 export function query(x, z, r) {
@@ -231,7 +235,7 @@ void main(){
   if(iData.y > 6.5){ if(iHalf.z > iHalf.x) c.z += uWT*iData.z; else c.x += uWT*iData.z; }
   if(iData.y > 2.5 && iData.y < 3.5) c.y += sin(uWT*.25+iData.x*40.)*.0;
   vec3 o = c-uCamT; o.xz = mod(o.xz+TILE*.5, TILE)-TILE*.5; o.y = c.y-uCam.y;
-  if(iData.y > 6.5 && length(o.xz) < mix(178.,116.,uEco)){ gl_Position = vec4(2.,2.,2.,1.); return; } // real cars take over from streaks of light up close
+  if(iData.y > 6.5 && iPos.y < 20. && length(o.xz) < mix(178.,116.,uEco)){ gl_Position = vec4(2.,2.,2.,1.); return; } // real cars take over from streaks of light up close
   vec3 w = uCam+o+vL; w.y *= uMir; vW = w;
   gl_Position = projectionMatrix*viewMatrix*vec4(w,1.);
 }`;
@@ -277,9 +281,11 @@ void main(){
       float st = floor(fract(seed*7.31)*4.);
       vec2 cell = st<1. ? vec2(3.1,3.5) : st<2. ? vec2(6.4,3.5) : st<3. ? vec2(1.7,4.1) : vec2(4.4,7.);
       vec2 q = uv/cell; vec2 id = floor(q), f = fract(q); vec2 w = aa/cell*1.6;
-      float win = st<1. ? band(f.x,.16,.84,w.x)*band(f.y,.22,.86,w.y) : st<2. ? band(f.y,.30,.86,w.y)*band(f.x,.02,.98,w.x)
-                : st<3. ? band(f.x,.22,.80,w.x)*band(f.y,.06,.95,w.y) : band(f.x,.10,.90,w.x)*band(f.y,.08,.92,w.y);
-      float far = smoothstep(.25,1.1,max(w.x,w.y)); win = mix(win, .5, far);
+      vec4 wb = st<1. ? vec4(.16,.84,.22,.86) : st<2. ? vec4(.02,.98,.30,.86) : st<3. ? vec4(.22,.80,.06,.95) : vec4(.10,.90,.08,.92);
+      float win = band(f.x,wb.x,wb.y,w.x)*band(f.y,wb.z,wb.w,w.y); vec2 wq = (f-wb.xz)/(wb.yw-wb.xz); float near_ = 1.-smoothstep(45.,110.,dist);
+      // how the front is put together: a pier every few bays, floors for machines, and a crown
+      float big = step(9.,vH.y), pier = big*step(mod(id.x+floor(seed*90.),floor(3.+fract(seed*3.17)*4.)),.5), mech = big*step(mod(id.y+floor(seed*50.),floor(8.+fract(seed*11.3)*7.)),.5)*step(12.,h0), crown = big*step(hf.y-uv.y,3.3);
+      float far = smoothstep(.25,1.1,max(w.x,w.y)); win = mix(win, .5, far)*(1.-max(pier,max(mech,crown)));
       float r = h21(id+seed*91.+(abs(n.x)>.5?17.:0.)+n.x+n.z*3.);
       float litP = mix(.05,.20,h11(seed*13.7)); litP *= mix(1.,1.8,exp(-h0*.05));
       float lit = step(1.-litP, r)*step(1.2,uv.y);
@@ -288,7 +294,14 @@ void main(){
       // slate, sage, sandstone, clay, lime plaster: weathered, and streaked by rain
       float mt = h11(seed*5.1)*5.; vec3 alb = mt<1.?vec3(.25,.31,.34):mt<2.?vec3(.29,.35,.28):mt<3.?vec3(.46,.38,.28):mt<4.?vec3(.42,.26,.20):vec3(.43,.43,.39);
       alb *= .72+.45*vnoise(uv*vec2(.42,.09)+seed*40.);
-      vec3 wall = alb*(F*.74+S*.34*(1.-.4*win));
+      vec3 wall = alb*(F*.74+S*.34*(1.-.4*win)), dc = dcol(vD.w);
+      wall *= mix(1., 1.16-.42*step(.42,abs(f.x-.5)), pier*(1.-far)); if(mech > .5) wall *= mix(.50, .28+.5*step(.5,fract(uv.y*2.1)), 1.-smoothstep(60.,170.,dist));
+      if(crown > .5){ float fin = abs(fract(uv.x/1.6)-.5), cy = hf.y-uv.y; wall = wall*mix(.8,.55+.75*smoothstep(.12,.2,fin),1.-smoothstep(70.,190.,dist))+neon(seed*3.7)*exp(-abs(cy-3.1)*1.6)*.34; }
+      wall += dc*mech*smoothstep(.10+aa,.03,abs(f.y*cell.y-.18))*.55;
+      if(near_ > .01 && win < .99){ // sills catch the light, rain runs down below them, and small machines hang here and there
+        float un = wb.z*cell.y-f.y*cell.y, in_x = step(wb.x-.03,f.x)*step(f.x,wb.y+.03); wall *= 1.+near_*in_x*(.55*smoothstep(.10,.06,abs(un-.06))-.28*step(.12,un)*smoothstep(1.1,.12,un)*vnoise(uv*vec2(5.,.6)+seed*9.));
+        if(st < 1. && h21(id*1.7+seed*23.) > .80 && dist < 90.){ vec2 b = (f-vec2(.5,.115))*cell; if(abs(b.x) < .62 && abs(b.y) < .34){ float fan = length(b-vec2(-.18,0.)); wall = vec3(.34,.35,.34)*(F*.8+S*.3)*(.55+.45*smoothstep(.30,.27,abs(b.y)))*(fan<.25 ? .30+.25*step(.5,fract(atan(b.y,b.x+.18)*1.273+uTime*1.5)) : 1.); } else if(abs(b.x) < .62 && b.y < 0. && b.y > -.7) wall *= .62; }
+      }
       // each pane leans a little differently, so the eclipse shatters across the glass
       vec3 pn = normalize(wn+vec3(h11(r*31.)-.5, (h11(r*57.)-.5)*.6, h11(r*83.)-.5)*.055*(1.-far));
       vec3 rf = reflect(V, pn); float fr = mix(.24,.10,uAlarm)+.76*pow(1.-max(dot(-V,pn),0.),4.);
@@ -296,11 +309,18 @@ void main(){
       vec3 lamp = alarmed(mix(vec3(1.,.58,.27), vec3(1.,.80,.56), step(.45,h11(r*19.))))*(.30+.75*h11(r*41.));
       lamp = mix(lamp, dcol(vD.w)*(.35+.8*h11(r*47.)), step(h11(r*29.), .20));
       lamp *= mix(.35,1.,f.y);
-      float room = h11(r*63.), near_ = 1.-smoothstep(45.,110.,dist);           // blinds, half-drawn shades, clutter on the sill
+      float room = h11(r*63.);           // blinds, half-drawn shades, clutter on the sill
       lamp *= mix(1., mix(.30,1.,step(fract(f.y*9.),.62)), step(.62,room)*near_);
       lamp *= mix(1., step(f.y, .35+.6*h11(r*7.))*.85+.15, step(room,.30));
       lamp *= mix(1., .12, step(f.y, .30+.16*h21(vec2(floor(f.x*7.),r*50.)))*near_);
+      glass *= mix(1., (.40+.60*smoothstep(0.,.16,1.-wq.y))*(.65+.35*smoothstep(0.,.09,wq.x)), near_); // the glass sits deep in the wall
+      if(lit > .5 && near_ > .02 && win > .5){ // a room behind it, with depth
+        vec3 tx = abs(n.x)>.5 ? vec3(0.,0.,1.) : vec3(1.,0.,0.), dv = vec3(dot(V,tx),V.y,max(-dot(V,n),.02)), sz = vec3(cell.x,cell.y,3.2+2.*room), p = vec3(f*cell,0.); vec3 tt = (mix(vec3(0.),sz,step(0.,dv))-p)/(dv+sign(dv)*1e-4+1e-5); float tm = min(tt.x,min(tt.y,tt.z)); vec3 h = p+dv*tm;
+        float s = tm==tt.y ? (dv.y>0. ? 1.25-.5*step(.18,abs(h.x/sz.x-.5)) : .26) : tm==tt.z ? .62+.25*h.y/sz.y : .46; if(tm==tt.z){ vec2 b = h.xy/sz.xy; float k = h11(r*91.); s *= b.y < .16+.30*h21(vec2(floor(b.x*6.),r*37.)) ? .30 : 1.; s *= 1.-.55*step(abs(b.x-k),.10)*step(abs(b.y-.60),.13); s *= 1.-.9*step(.55,k)*step(length((b-vec2(.25+.5*k,.36))*vec2(1.,.55)*sz.x*.32),.12); }
+        lamp *= mix(1., s*1.5*(1.-.09*h.z), near_); }
+      win *= 1.-near_*(1.-lit*.4)*(st<1. ? smoothstep(.026,.014,abs(wq.x-.5)) : st>2.5 ? max(smoothstep(.018,.010,abs(fract(wq.x*3.)-.5)*.333-.0),smoothstep(.016,.009,abs(wq.y-.62))) : st<2. ? smoothstep(.05,.03,abs(fract(wq.x*3.)-.5)) : 0.);
       col = mix(wall, glass, win) + lamp*lit*win*.85;
+      if(vH.y > 13. && kind < .5 && h11(seed*19.) > .66){ float run = .45+.9*pow(max(0.,sin(uv.y*.06-uTime*1.3+seed*40.)),12.); col += neon(seed*3.7+.2)*smoothstep(.10+aa,.02,abs(ex-.42))*run*.8; } // a tube of light up the corner
       col += dcol(vD.w)*alb*exp(-h0*.16)*.13;                          // street glow climbing the walls
       if(vH.y>5.) col += neon(seed*3.7)*smoothstep(.20+aa,.05,hf.y-uv.y)*.60*step(.45,h11(seed*3.3));
       // green things take the walls back: hanging from the roof line, creeping up from the pavement
@@ -315,6 +335,7 @@ void main(){
       bool grass = n.y>.5 && (kind>2.5 || h11(seed*6.1) < (vD.w>.5&&vD.w<1.5 ? .75 : .34));
       if(grass){ float g1 = dist<mix(260.,130.,uEco) ? vnoise(L.xz*1.7+seed*9.) : .5, g2 = dist<mix(70.,30.,uEco) ? vnoise(L.xz*11.) : .5; vec3 gc = mix(vec3(.13,.22,.10), vec3(.40,.46,.18), g1*.6+g2*.4)*(F*.9+S*.45)*(.7+.5*g2); gc += step(.86,g2)*step(.45,g1)*mix(vec3(.9,.85,.7),vec3(.95,.55,.65),h11(floor(L.x*2.)+seed))*F*1.4; col = mix(col, gc, smoothstep(.45,.75,edge+(g1-.5)*.8)); }
       col += neon(seed*3.7)*smoothstep(.16+aa,.04,abs(edge-.22))*.26;
+      if(!grass && n.y > .5 && min(hf.x,hf.y) > 9. && h11(seed*4.7) > .55){ float d = length(L.xz), pa = smoothstep(.22+aa,.08,abs(d-6.4))+step(abs(abs(L.x)-1.7),.32)*step(abs(L.z),2.8)+step(abs(L.z),.32)*step(abs(L.x),1.7); col = mix(col, vec3(.62,.60,.54)*(F*.8+S*.3), min(pa,1.)*.7*(.6+.4*p)); col += vec3(1.,.55,.25)*smoothstep(.3,.1,abs(d-7.4))*step(.86,fract(atan(L.z,L.x)*1.9099))*(.5+.5*sin(uTime*3.)); } // a landing circle
       if(!grass){ vec2 g = abs(fract(L.xz/5.)-.5); col *= 1.-.5*smoothstep(.485,.5,max(g.x,g.y))*(1.-smoothstep(40.,120.,dist)); }
     }
     if(kind > 2.5) col += vec3(.62,.93,1.)*smoothstep(.10+aa,.02,edge)*.55;

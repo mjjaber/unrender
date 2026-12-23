@@ -21,6 +21,22 @@ On a phone the game is always in landscape, even with the rotation lock on. The 
 
 You can't outrun a hunter or Ashmaw: they follow you across the whole city. Each hunter you beat gives you new powers. The game remembers the round you reached.
 
+## The Skywalls
+
+Long walls hang in the air from the first rooftop to a crown high above the city. Jump on the first wall, or pick Skywalls in the menu.
+
+| Stretch | What it asks for |
+| --- | --- |
+| 1. The first rooftop | Long, wide walls, one after the other |
+| 2. Red lines | Go over or under the red panels |
+| 3. The shaft | Straight up, jumping from side to side |
+| 4. Restless walls | Walls that slide while you run |
+| 5. Blink | Walls that come and go |
+| 6. Falling behind | Walls that crumble behind you |
+| 7. The last wall | Straight up between moving red bars |
+
+A fall takes you back to the last platform and costs nothing but time. Platforms and your best time are saved. Reaching the crown gives you a third jump in the air and a golden blade. More long walls float all over the city, just for running.
+
 ## Controls
 
 | | Keyboard and mouse | Xbox controller |
@@ -44,7 +60,7 @@ The left thumb runs. Push it past the ring and it catches fire: that is boost. T
 
 ## Music
 
-Six original tracks that change by themselves: Neon Arteries, Chrome Teeth, Zero Hour, Acid Rain, Night Circuit and Iron Choir. The pause menu has a music slider and a Next track button.
+Ten original tracks that change by themselves: Neon Arteries, Chrome Teeth, Zero Hour, Acid Rain, Night Circuit, Iron Choir, Razor Line, Overclock, Skywall and Black Voltage. Each boss brings his own, and so do the Skywalls. The pause menu has a music slider and a Next track button.
 
 ## Run it locally
 

@@ -19,7 +19,7 @@ export class Player {
     this.yaw = 0; this.pitch = -.05; this.camP = new V3(); this.look = new V3(); this.dist = 5; this.roll = 0; this.fov = 66; this.camV = new V3(); this.dNow = 5;
     this.reset();
   }
-  reset() { this.toss = null; if (G.cars?.ride) G.cars.leave(); if (this.sp) this.arts.end(); this.sp = null; this.rail = null; this.hold = null; this.st = 'air'; this.hp = G.maxHp?.() || 100; this.waves = []; this.sonic = false; this.focus = 100; this.slow = false; this.jumps = 2; this.wallCd = 0; this.atk = null; this.combo = 0; this.comboT = 0; this.stage = 0; this.guardT = 0; this.dodge = null; this.mo?.stop(); this.inv = 0; this.leanX = 0; this.hurtT = 9; this.v.set(0, 0, 0); this.dead = 0; this.stepT = 0; this.landT = 0; this.air = 0; this.slam = false; this.deflectT = 0; this.bonus = 0; this.streakT = 0; this.trail = 0; }
+  reset() { this.toss = null; if (G.cars?.ride) G.cars.leave(); if (this.sp) this.arts.end(); this.sp = null; this.rail = null; this.hold = null; this.st = 'air'; this.hp = G.maxHp?.() || 100; this.waves = []; this.sonic = false; this.focus = 100; this.slow = false; this.jumps = G.air; this.wallCd = 0; this.atk = null; this.combo = 0; this.comboT = 0; this.stage = 0; this.guardT = 0; this.dodge = null; this.mo?.stop(); this.inv = 0; this.leanX = 0; this.hurtT = 9; this.v.set(0, 0, 0); this.dead = 0; this.stepT = 0; this.landT = 0; this.air = 0; this.slam = false; this.deflectT = 0; this.bonus = 0; this.streakT = 0; this.trail = 0; }
   get speed() { return this.v.length(); }
   get center() { return this.p; }
   say(k) { G.onHint?.(k); }
@@ -85,15 +85,15 @@ export class Player {
   // ---------- moves ----------
   jump(superJ) {
     if (this.st === 'rail') return this.leaveRail(1);
-    if (this.st === 'wall') { const n = this.wn, tan = this.v.clone().addScaledVector(n, -this.v.dot(n)); this.leaveWall(); this.v.copy(tan.multiplyScalar(.85)).addScaledVector(n, 12); this.v.y = Math.max(this.v.y * .7, 0) + 12; this.jumps = 2; this.mo.flip(Math.random() < .6); this.wantFwd.set(this.v.x, 0, this.v.z).normalize(); this.snd.jump(1.3); this.fx.ring(this.p.clone().addScaledVector(n, -HX), n, 2.2, ICE, .35); return; }
+    if (this.st === 'wall') { const n = this.wn, tan = this.v.clone().addScaledVector(n, -this.v.dot(n)); this.leaveWall(); const run = !!this.box?.run; this.v.copy(tan.multiplyScalar(run ? .97 : .85)).addScaledVector(n, run ? 16 : 12); this.v.y = Math.max(this.v.y * (run ? .3 : .7), 0) + 12; this.fling = run ? { n: n.clone(), t: 1.3 } : null; this.jumps = G.air; this.mo.flip(Math.random() < .6); this.wantFwd.set(this.v.x, 0, this.v.z).normalize(); this.snd.jump(1.3); this.fx.ring(this.p.clone().addScaledVector(n, -HX), n, 2.2, ICE, .35); return; }
     if (this.st === 'ground') { this.v.y = superJ ? TUNE.superJump : TUNE.jump; this.st = 'air'; this.air = 0; this.slide = 0; this.rig.play('both', 'Jump_Start', { from: .22, to: 1.1, speed: 1.6, hold: true, fade: .08, restart: true }); this.snd.jump(superJ ? .8 : 1); if (superJ) { this.fx.ring(this.feet(), UP, 4.5, ICE, .4); G.shake = Math.max(G.shake, .25); this.mo.flip(false, { delay: .10 }); } this.mo.T.fall = 0; return; }
     if (this.st === 'air' && this.jumps > 0) { this.jumps--; this.v.y = Math.max(this.v.y, 0) * .3 + 13.5; if (this.wish.lengthSq() > .02) { const s = Math.hypot(this.v.x, this.v.z), w = this.wish.clone().normalize(), k = Math.max(s, 9); this.v.x = lerp(this.v.x, w.x * k, .75); this.v.z = lerp(this.v.z, w.z * k, .75); } this.mo.flip(this.wish.lengthSq() < .02 ? undefined : this.wish.dot(this.fwd) < -.3); this.snd.jump(1.45); this.fx.ring(this.feet(), UP, 1.8, ICE, .3); }
   }
   feet() { return this.p.clone().add(this.st === 'wall' ? t3.copy(this.wn).multiplyScalar(-HX) : t3.set(0, -HY, 0)); }
-  attach(box, nx, nz) { this.st = 'wall'; this.wn.set(nx, 0, nz); this.box = box; this.jumps = 2; this.mo.stop(); this.slam = false; this.wallT = 0; this.mo.handS = Math.random() < .5 ? 'L' : 'R'; this.mo.T.hand = rand(1.2, 2.6); this.trailHand = Math.random() < .5; const s = Math.hypot(this.v.x, this.v.z) * .55 + Math.max(this.v.y, 0); if (this.v.y < s) this.v.y = Math.min(s, 30); this.snd.land(.2); this.fx.ring(this.feet(), this.wn, 1.3, PETAL, .3); this.say('wall'); }
+  attach(box, nx, nz) { this.st = 'wall'; this.wn.set(nx, 0, nz); this.box = box; this.jumps = G.air; this.mo.stop(); this.slam = false; this.wallT = 0; this.mo.handS = Math.random() < .5 ? 'L' : 'R'; this.mo.T.hand = rand(1.2, 2.6); this.trailHand = Math.random() < .5; const s = Math.hypot(this.v.x, this.v.z) * .55 + Math.max(this.v.y, 0); this.fling = null; if (box.run) this.v.y = clamp(this.v.y, -3, box.run.side || box.run.stray ? 7 : 30); else if (this.v.y < s) this.v.y = Math.min(s, 30); this.snd.land(.2); this.fx.ring(this.feet(), this.wn, 1.3, PETAL, .3); this.say('wall'); }
   leaveWall() { this.st = 'air'; this.wallCd = .22; this.air = .2; }
   land(vy) {
-    this.st = 'ground'; this.jumps = 2; this.mo.stop(); this.air = 0; const f = this.feet(), hs = Math.hypot(this.v.x, this.v.z);
+    this.st = 'ground'; this.jumps = G.air; this.mo.stop(); this.air = 0; const f = this.feet(), hs = Math.hypot(this.v.x, this.v.z);
     if (this.slam) { this.slam = false; this.landT = .40; this.mo.settle('plunge', .55, 40); this.rig.play('both', 'Sword_Idle', { fade: .04, restart: true }); this.snd.boom(.8); G.shake = 1; G.hitstop = .05; this.fx.ring(f, UP, 11, ICE, .55); this.fx.ring(f, UP, 6, HOT, .4); this.fx.burst(f, 46, 15, ICE, { up: 6, life: 1.1, s1: .16 }); this.fx.light(f.clone().add(UP), 16, .4); this.v.x = this.v.z = 0; let n = 0; for (const e of G.targets()) { const d = e.center.distanceTo(f) - (e.rad || .5); if (d < 9) { e.hurt(d < 4 ? 6 : 3, t2.copy(e.center).sub(f).setY(3).normalize().clone(), 'slam'); n++; } } if (n) this.addCombo(n); G.clearBullets(f, 10); return; }
     if (vy < -20) { const k = clamp((-vy - 14) / 40, .2, 1); this.snd.land(k); G.shake = Math.max(G.shake, k * .6); this.fx.ring(f, UP, 2 + k * 4, PETAL, .4); this.fx.burst(f, 14, 7, PETAL, { up: 3 }); if (hs > 6) { const how = this.mo.bags.roll.next(); this.landT = .42; this.rolling = true; if (how === 'roll') { this.mo.note('roll'); this.rig.play('both', 'Roll', { from: .22, to: 1.0, speed: 1.75, hold: true, fade: .06, restart: true }); } else if (how === 'skid') { this.rig.play('both', 'Sword_Idle', { fade: .05, restart: true }); this.mo.settle('skid', .46, 30); } else this.mo.trick({ n: 'handspring', x: 1, d: .46, p: 'layout', hop: .2 }); } else { this.rig.play('both', 'Sword_Idle', { fade: .05, restart: true }); this.landT = .28; this.mo.settle(this.mo.bags.hard.next(), k > .5 ? .8 : .5, 30); } }
     else if (vy < -9) { this.snd.foot(1.4); this.mo.pose.kick('hip', 0, -3.2, 0); this.mo.pose.kick('spine', 5, 0, 0); }
@@ -110,6 +110,7 @@ export class Player {
   assist(dt, inp, mx, my, moving) {
     const idle = inp.idle, turn = (w, k) => { this.yaw += Math.atan2(Math.sin(w - this.yaw), Math.cos(w - this.yaw)) * (1 - Math.exp(-k * dt)); }, tg = this.atk?.tg?.alive ? this.atk.tg : null;
     if (tg && idle > .25) { const x = tg.center.x - this.p.x, z = tg.center.z - this.p.z; turn(Math.atan2(-x, -z), 3.2); if (this.st !== 'ground' || tg.center.y - this.p.y > 3) this.pitch = damp(this.pitch, clamp(Math.atan2(tg.center.y - this.p.y, Math.hypot(x, z)), -1, 1), 2.6, dt); }
+    else if (moving && idle > .3 && G.climb?.aim(this)) { const [w, q] = G.climb.aim(this); turn(w, 3.4); this.pitch = damp(this.pitch, q, 2.6, dt); }
     else if (moving && idle > .45) { if (this.st === 'wall') { if (this.v.y > 6) this.pitch = damp(this.pitch, .62, 1.3, dt); } else { this.yaw -= mx * (my > -.35 ? 1.55 : .5) * dt; if (this.st !== 'fly') this.pitch = damp(this.pitch, -.07, idle > 1.2 ? 1.1 : 0, dt); } }
     if (inp.h.slash && !inp.h.guard && !this.atk && !this.dodge && !this.sp && !this.toss && (this.again = (this.again || 0) - dt) <= 0) { this.again = this.leapTo() ? 0 : .16; this.slash(); }
     if (this.hurtT > .3 && G.nearMiss(this.p, 16)) G.onHint?.('defend');
@@ -130,7 +131,7 @@ export class Player {
       const g = !!inp.h.guard && !this.dodge && !this.sp && !this.atk && !(this.gbT > 0); if (g && !this.guard) { this.guardT = 0; this.gp = this.mo.bags.guard.next(); } this.guard = g; if (g) this.guardT += dt;
       if (inp.hit('jump') && this.st !== 'fly') this.jump(fast && moving); if (inp.hit('slam') && (this.st === 'air' || this.st === 'fly') && (p.y - HY - floorAt(p.x, p.z, p.y) > 2.5 || inp.thumbs)) { this.slam = true; this.st = 'air'; this.atk = null; v.set(v.x * .15, -78, v.z * .15); this.rig.play('both', 'Crouch_Idle_Loop', { fade: .08 }); this.snd.dash(); this.mo.trick({ n: 'slam turn', x: 1, d: .34, p: 'tuck' }); this.say('slam'); }
     } else { this.guard = false; inp.clear(); }
-    this.powers(dt); this.arts.update(dt); if (inp.thumbs && this.st === 'fly' && !this.sp) { this.st = 'air'; this.air = 0; this.jumps = 2; } // no flying on a phone
+    this.powers(dt); this.arts.update(dt); if (inp.thumbs && this.st === 'fly' && !this.sp) { this.st = 'air'; this.air = 0; this.jumps = G.air; } // no flying on a phone
     // slow motion meter (drains in real time)
     if (this.slow && G.extras?.boost > 0) this.focus = 100; else if (this.slow) { this.focus -= (G.has(2) ? 7.5 : 13) * G.rdt; if (this.focus <= 0) { this.focus = 0; this.setSlow(false); } } else this.focus = Math.min(100, this.focus + 4.5 * dt); this.bonus = Math.max(0, this.bonus - G.rdt);
 
@@ -148,7 +149,7 @@ export class Player {
         const s = (fast ? TUNE.sprint : TUNE.run) * spdMul, has = moving && this.landT <= .1 || (moving && this.rolling); const cur = Math.hypot(v.x, v.z), k = !has ? 9 : fast ? (cur < 12 ? 6 : 2.6) : cur > s + 2 ? 4 : 13;
         v.x = damp(v.x, has ? this.wish.x * s : 0, k, dt); v.z = damp(v.z, has ? this.wish.z * s : 0, k, dt); v.y -= TUNE.gravity * dt;
       } else if (this.st === 'air') {
-        this.air += dt; if (!this.slam) { const cur = Math.hypot(v.x, v.z), s = Math.max(fast ? TUNE.sprint : TUNE.run, Math.min(cur, 60)); if (moving) { v.x = damp(v.x, this.wish.x * s, 2.4, dt); v.z = damp(v.z, this.wish.z * s, 2.4, dt); } else { v.x = damp(v.x, 0, .7, dt); v.z = damp(v.z, 0, .7, dt); } v.y = Math.max(v.y - TUNE.gravity * dt * (inp.h.jump && v.y > 0 ? .8 : 1.12), -70); }
+        this.air += dt; if (!this.slam) { const cur = Math.hypot(v.x, v.z), s = Math.max(fast ? TUNE.sprint : TUNE.run, Math.min(cur, 60)); if (moving) { v.x = damp(v.x, this.wish.x * s, 2.4, dt); v.z = damp(v.z, this.wish.z * s, 2.4, dt); } else { v.x = damp(v.x, 0, .7, dt); v.z = damp(v.z, 0, .7, dt); } const L = this.fling; if (L) { if ((L.t -= dt) <= 0 || this.wish.dot(L.n) < -.4) this.fling = null; else { const q = 15 - v.dot(L.n); if (q > 0) v.addScaledVector(L.n, q); } } if (this.wallCd <= 0) G.climb?.pull(this); v.y = Math.max(v.y - TUNE.gravity * dt * (inp.h.jump && v.y > 0 ? .8 : 1.12), -70); }
       } else if (this.st === 'fly') {
         const s = (fast ? TUNE.flySprint : TUNE.fly) * spdMul, d = t2.copy(this.aimDir()).multiplyScalar(my).addScaledVector(cr, mx); if (inp.h.jump) d.y += 1; if (d.lengthSq() > 1) d.normalize(); const k = fast ? 2.4 : 4; v.x = damp(v.x, d.x * s, k, dt); v.y = damp(v.y, d.y * s + (moving ? 0 : Math.sin(G.time * 1.7) * .35), k, dt); v.z = damp(v.z, d.z * s, k, dt);
       } else if (this.st === 'wall') this.wallMove(dt, moving, fast, mx, my, cf);
@@ -157,19 +158,19 @@ export class Player {
 
     // ---- move and react to contacts ----
     // trains and flying cars carry him, and he keeps their speed when he jumps
-    const rd = this.ride; if (rd) { if (this.st === 'ground' || (this.st === 'wall' && this.box === rd)) { p.x += rd.dx; p.z += rd.dz; } else { v.x += rd.dx / Math.max(dt, .001) * (G.ts > .6 ? 1 : 0); v.z += rd.dz / Math.max(dt, .001) * (G.ts > .6 ? 1 : 0); this.ride = null; } }
+    const rd = this.ride; if (rd) { if (this.st === 'ground' || (this.st === 'wall' && this.box === rd)) { p.x += rd.dx; p.z += rd.dz; if (rd.dy) p.y += rd.dy; } else { v.x += rd.dx / Math.max(dt, .001) * (G.ts > .6 ? 1 : 0); v.z += rd.dz / Math.max(dt, .001) * (G.ts > .6 ? 1 : 0); this.ride = null; } }
     const vy = v.y, pre = t3.copy(v).clone(); this.b.step = this.st === 'ground' ? (fast ? 1.5 : .7) : .35; const h = moveBody(this.b, dt); if (h.stepped > .2) this.off.y -= h.stepped; if (h.floor?.mv) this.ride = h.floor; else if (h.floor || (this.st === 'wall' && !this.box?.mv)) this.ride = null; else if (this.st === 'wall') this.ride = this.box;
     if (this.st === 'wall') {
       const n = this.wn, b = this.box, d = Math.abs(n.x) > .5 ? wrapD(p.x - b.x) * n.x - b.hx : wrapD(p.z - b.z) * n.z - b.hz, along = Math.abs(n.x) > .5 ? Math.abs(wrapD(p.z - b.z)) - b.hz : Math.abs(wrapD(p.x - b.x)) - b.hx;
       const nx = n.x, nz = n.z; if ((h.x && Math.abs(nx) < .5) || (h.z && Math.abs(nz) < .5)) { const s = pre.length(), old = n.clone(); if (h.wall && h.wall.top > p.y + .5) { this.attach(h.wall, h.x && Math.abs(nx) < .5 ? h.x : 0, h.z && Math.abs(nz) < .5 ? h.z : 0); v.copy(old).multiplyScalar(s * .5); v.y = Math.max(pre.y, s * .5); } }
       else if (p.y - .3 > b.top) { this.leaveWall(); this.wallCd = .35; const s = Math.max(pre.y, 8); v.set(-nx * Math.max(7, s * .55), Math.min(s * .55 + 6, 26), -nz * Math.max(7, s * .55)); this.mo.flip(false); this.snd.jump(1.2); }
-      else if (along > .25 || d > 1.2) { const s = pre.length(); this.leaveWall(); v.copy(pre).addScaledVector(n, 3); v.y = Math.max(v.y, 0) + 5 + s * .1; if (s > 16) this.mo.flip(); }
-      else if (h.y === 1 && pre.y <= 0) { this.st = 'ground'; this.jumps = 2; }
-    } else if (this.st !== 'fly' && h.y === 1) { if (this.st === 'air') { if (this.sp) { this.st = 'ground'; this.jumps = 2; } else this.land(vy); } }
+      else if (along > .25 || d > 1.2) { const s = pre.length(); this.leaveWall(); v.copy(pre).addScaledVector(n, b.run ? 2 : 3); v.y = Math.max(v.y, 0) + 5 + s * .1; if (s > 16) this.mo.flip(); }
+      else if (h.y === 1 && pre.y <= 0) { this.st = 'ground'; this.jumps = G.air; }
+    } else if (this.st !== 'fly' && h.y === 1) { if (this.st === 'air') { if (this.sp) { this.st = 'ground'; this.jumps = G.air; } else this.land(vy); } }
     else if (this.st === 'ground' && !h.y && floorAt(p.x, p.z, p.y - HY + .1) < p.y - HY - .25) { this.st = 'air'; this.air = 0; }
     else if (this.st === 'fly' && h.y === 1 && !fast && this.pitch < -.1 && moving) { this.st = 'ground'; this.land(-8); }
     if ((h.x || h.z) && !this.dead && this.wallCd <= 0 && h.wall && !this.sp && !this.dodge && !this.slam && (this.st === 'air' || (this.st === 'ground' && fast))) {
-      const into = -(this.wish.x * h.x + this.wish.z * h.z); if (into > .25 && h.wall.top > p.y + 1.2 && h.wall.hy > 1.6) { v.x = pre.x * (h.x ? 0 : 1); v.z = pre.z * (h.z ? 0 : 1); this.v.y = Math.max(this.v.y, 0); this.attach(h.wall, h.x, h.x ? 0 : h.z); this.v.y = Math.max(this.v.y, Math.hypot(pre.x, pre.z) * .6); }
+      const into = -(this.wish.x * h.x + this.wish.z * h.z), run = h.wall.run; if ((into > .25 || run && into > -.5 && this.st === 'air') && h.wall.top > p.y + 1.2 && h.wall.hy > 1.6) { v.x = pre.x * (h.x ? 0 : 1); v.z = pre.z * (h.z ? 0 : 1); this.v.y = Math.max(this.v.y, 0); this.attach(h.wall, h.x, h.x ? 0 : h.z); if (!run || !run.side && !run.stray) this.v.y = Math.max(this.v.y, Math.hypot(pre.x, pre.z) * .6); }
     }
     if (!this.sp && !this.dead && !this.slam && !(this.railCd > 0) && (this.st === 'air' && this.v.y < 6 || this.st === 'ground' && fast)) { const R = catchRail(this.p, this.p.y - HY, this.v); if (R) this.catchOn(R); }
     if (this.st === 'air') G.wild?.bounce(this);
@@ -177,7 +178,7 @@ export class Player {
   }
 
   // ---------- light rails ----------
-  catchOn(R) { this.rail = R; this.st = 'rail'; this.air = 0; this.jumps = 2; this.mo.stop(); this.mo.land = null; this.dodge = null; this.atk = null; const o = this.p.clone(); R.sp = Math.max(20, Math.hypot(this.v.x, this.v.z), this.speed * .8); R.L.at(R.s, this.p, this.p, t2); this.p.y += HY + .06; this.off.add(o.sub(this.p)); this.stance = this.stanceBag.next(s => s !== 'handstand'); this.stanceT = rand(1.6, 3); this.snd.rail(); this.fx.ring(this.feet(), UP, 3, ICE, .35); this.fx.sparks(this.feet(), UP, 14, ICE); this.say('rail'); }
+  catchOn(R) { this.rail = R; this.st = 'rail'; this.air = 0; this.jumps = G.air; this.mo.stop(); this.mo.land = null; this.dodge = null; this.atk = null; const o = this.p.clone(); R.sp = Math.max(20, Math.hypot(this.v.x, this.v.z), this.speed * .8); R.L.at(R.s, this.p, this.p, t2); this.p.y += HY + .06; this.off.add(o.sub(this.p)); this.stance = this.stanceBag.next(s => s !== 'handstand'); this.stanceT = rand(1.6, 3); this.snd.rail(); this.fx.ring(this.feet(), UP, 3, ICE, .35); this.fx.sparks(this.feet(), UP, 14, ICE); this.say('rail'); }
   leaveRail(k) { const R = this.rail; this.rail = null; this.st = 'air'; this.air = .1; this.railCd = .45; if (!R) return; R.L.at(R.s, this.p, tmp, t2); this.v.copy(t2).multiplyScalar(R.sp * R.dir); if (k) { this.v.y = Math.max(this.v.y, 0) * .6 + 14 * k; if (k >= 1) this.mo.flip(); this.snd.jump(1.2); this.fx.ring(this.feet(), UP, 2.4, ICE, .35); } }
   railTrick() { if (this.mo.trickNow) return false; const D = this.railBag.next(); this.mo.trick(D); G.callout?.(D.n); this.addFocus(9); this.rail.sp = Math.min(this.rail.sp + 7, 62); this.snd.swing(1.3); this.fx.sparks(this.feet(), UP, 16, HOT); this.stance = this.stanceBag.next(); this.stanceT = rand(1.6, 3); this.addCombo(1); return true; }
   railMove(dt, fast, inp) {
@@ -202,8 +203,8 @@ export class Player {
     if (s > 76 && !this.sonic) { this.sonic = true; const d = t3.copy(this.v).normalize().clone(); this.fx.ring(this.p, d, 9, ICE, .5); this.fx.ring(this.p, d, 5, HOT, .35); this.snd.boom(.45); G.shake = Math.max(G.shake, .45); } else if (s < 45) this.sonic = false;
   }
   wallMove(dt, moving, fast, mx, my, cf) {
-    const n = this.wn, v = this.v; this.wallT += dt; const s = fast ? TUNE.wallSprint : TUNE.wall; // pushing into the wall means "up"
-    const into = -(this.wish.x * n.x + this.wish.z * n.z), tx = this.wish.x + n.x * into, tz = this.wish.z + n.z * into; const look = this.pitch * my * .9; let ux = into * 1.15 + look; const d = t2.set(tx, ux, tz); if (d.lengthSq() > 1) d.normalize();
+    const n = this.wn, v = this.v; this.wallT += dt; const s = this.box?.run ? (fast ? 43 : 17) : fast ? TUNE.wallSprint : TUNE.wall; // pushing into the wall means "up"
+    const into = -(this.wish.x * n.x + this.wish.z * n.z), tx = this.wish.x + n.x * into, tz = this.wish.z + n.z * into; const look = this.pitch * my * .9; let ux = into * 1.15 + look; const d = t2.set(tx, ux, tz); if (d.lengthSq() > 1) d.normalize(); if (this.box?.run) d.y *= .76;
     const k = fast ? 4 : 8; if (moving) { v.x = damp(v.x, d.x * s, k, dt); v.y = damp(v.y, d.y * s, k, dt); v.z = damp(v.z, d.z * s, k, dt); if (into < -.75 && this.wallT > .2) { this.leaveWall(); v.addScaledVector(n, 5); } } else { v.x = damp(v.x, 0, 7, dt); v.z = damp(v.z, 0, 7, dt); v.y = damp(v.y, this.wallT > .5 ? -3 : 0, 6, dt); }
   }
   animate(dt, moving, fast) {
