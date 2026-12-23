@@ -65,6 +65,11 @@ void main(){
     }
   } else if(uStyle == 6){                // black slab armour
     base = vec3(.010); refl = .75; spec = 1.; gloss = 60.; em += uAccent*step(.5,vT.x)*(.8+1.5*uWarn);
+  } else if(uStyle == 7){                // dark fighting suit: wrapped forearms and shins, thin seams of light, a mask with two eyes
+    float w = vnoise(vB.xy*vec2(34.,14.)+vB.z*20.), arm = step(.46,abs(vB.x))*step(1.2,vB.y), leg = step(vB.y,.50), wrap = max(arm,leg), q = arm > .5 ? abs(vB.x)*30.+vB.y*9. : vB.y*26.+vB.x*8., f = fract(q);
+    base = mix(uBase*(.65+.6*w), uBase*2.1*(.35+.65*smoothstep(.0,.35,f)*smoothstep(1.,.8,f)), wrap); base = mix(base, vec3(.008), vJ*.8); refl = .10; spec = .35; gloss = 22.;
+    em += uAccent*(smoothstep(.006,.002,abs(abs(vB.x)-.46))*step(1.2,vB.y)+smoothstep(.007,.002,abs(vB.y-.50))+smoothstep(.007,.002,abs(vB.y-1.02)))*(.45+1.4*uWarn);
+    if(vB.y > 1.545 && abs(vB.x) < .15 && vT.x < .2){ base = vec3(.006); vec2 e = vec2(abs(vB.x)-.036, vB.y-1.672-abs(vB.x)*.22); em = uAccent*smoothstep(1.,.55,length(e/vec2(.024,.0085)))*step(.03,vB.z)*(1.9+2.*uWarn); }
   }
   float d = dot(n,uSun), key = smoothstep(-.12,.55,d);
   vec3 sunC = mix(uSunC*1.15, vec3(.75,.95,1.1), uFocus*.75), F = fill(n);
@@ -74,6 +79,7 @@ void main(){
   col += sunC*pow(max(dot(rf,uSun),0.),gloss)*spec*.55;
   col += mix(vec3(1.,.13,.06), ICE*.75, uHero)*pow(1.-nv,3.)*mix(.10,.21,uHero)*(.45+.55*max(n.y,0.));
   if(uLight.w > 0.){ vec3 l = uLight.xyz-vW; float q = dot(l,l); col += (base+.03)*ICE*uLight.w*max(dot(n,l)/sqrt(q),0.)/(1.+q*.25)*2.; }
+  if(uStyle == 7) col += uAccent*pow(1.-nv,2.6)*.20 + base*vec3(.3)*(.5+.5*n.y);
   if(uStyle == 5) col += base*vec3(.34,.27,.27)*(.55+.45*n.y) + vec3(1.,.12,.06)*pow(1.-nv,2.2)*.22; // enemies must read at a distance
   col += em; col = mix(col, vec3(3.2,2.9,2.8), uHit*.85); col += mix(vec3(1.,.16,.07),ICE,.35)*edgeD*4.;
   gl_FragColor = vec4(fogged(col,vW),1.);

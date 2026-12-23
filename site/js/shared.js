@@ -26,7 +26,7 @@ export const DIFF = {
   hard: { dmg: 1.8, hp: 1.5, tokens: 5, aim: .74, guard: 10, extra: 1, lead: 1 },
 };
 G.diff = DIFF.normal;
-G.has = n => (G.director?.done || 0) >= n; // powers unlock with each anchor
+G.has = n => (G.director?.done || 0) >= n; // the hunters he beats leave their powers behind
 
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const lerp = (a, b, t) => a + (b - a) * t;

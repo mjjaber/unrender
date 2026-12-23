@@ -19,7 +19,7 @@ export class Player {
     this.yaw = 0; this.pitch = -.05; this.camP = new V3(); this.look = new V3(); this.dist = 5; this.roll = 0; this.fov = 66; this.camV = new V3(); this.dNow = 5;
     this.reset();
   }
-  reset() { if (G.cars?.ride) G.cars.leave(); if (this.sp) this.arts.end(); this.sp = null; this.rail = null; this.hold = null; this.st = 'air'; this.hp = G.maxHp?.() || 100; this.waves = []; this.sonic = false; this.focus = 100; this.slow = false; this.jumps = 2; this.wallCd = 0; this.atk = null; this.combo = 0; this.comboT = 0; this.stage = 0; this.guardT = 0; this.dodge = null; this.mo?.stop(); this.inv = 0; this.leanX = 0; this.hurtT = 9; this.v.set(0, 0, 0); this.dead = 0; this.stepT = 0; this.landT = 0; this.air = 0; this.slam = false; this.deflectT = 0; this.bonus = 0; this.streakT = 0; this.trail = 0; }
+  reset() { this.toss = null; if (G.cars?.ride) G.cars.leave(); if (this.sp) this.arts.end(); this.sp = null; this.rail = null; this.hold = null; this.st = 'air'; this.hp = G.maxHp?.() || 100; this.waves = []; this.sonic = false; this.focus = 100; this.slow = false; this.jumps = 2; this.wallCd = 0; this.atk = null; this.combo = 0; this.comboT = 0; this.stage = 0; this.guardT = 0; this.dodge = null; this.mo?.stop(); this.inv = 0; this.leanX = 0; this.hurtT = 9; this.v.set(0, 0, 0); this.dead = 0; this.stepT = 0; this.landT = 0; this.air = 0; this.slam = false; this.deflectT = 0; this.bonus = 0; this.streakT = 0; this.trail = 0; }
   get speed() { return this.v.length(); }
   get center() { return this.p; }
   say(k) { G.onHint?.(k); }
@@ -35,11 +35,13 @@ export class Player {
     for (const e of G.targets()) { t2.copy(e.center).sub(this.p); const d = t2.length() - (e.rad || .5); if (d > range) continue; t2.normalize(); const f = t2.dot(a), w = wx ? t2.dot(wx) : 0; if (f < .15 && w < .4 && d > 4) continue; const s = d * (1.6 - f * .8 - Math.max(0, w) * .4) + (e.prio || 0); if (s < bs) { bs = s; best = e; } }
     return best;
   }
+  /** Nobody flies on a phone, so when the giant opens up, Attack leaps all the way to him. */
+  leapTo() { if (G.inp?.thumbs) for (const e of G.targets(true)) if (e.leap && e.center.distanceTo(this.p) < 260) return e; return null; }
   slash() {
-    if (this.dead || this.sp) return; if (this.atk && this.atk.t < this.atk.S.dur * .62) { this.queue = .25; return; } this.queue = 0;
-    const tg = this.pick(this.slow ? TUNE.reach * 1.9 : TUNE.reach), S = this.mo.cut(this.stage); this.stage = (this.stage + 1) % 3; this.stageT = .75; const inAir = this.st !== 'ground';
+    if (this.dead || this.sp || this.toss) return; if (this.atk && this.atk.t < this.atk.S.dur * .62) { this.queue = .25; return; } this.queue = 0;
+    const lp = this.leapTo(), tg = lp || this.pick(this.slow ? TUNE.reach * 1.9 : TUNE.reach), S = this.mo.cut(this.stage); this.stage = (this.stage + 1) % 3; this.stageT = .75; const inAir = this.st !== 'ground';
     const dist = tg ? Math.max(0, tg.center.distanceTo(this.p) - (tg.rad || .5) - 1.35) : 0;
-    this.atk = { t: 0, S, tg, air: inAir, hit: false, dash: dist > .3, from: this.p.clone(), dist, dT: clamp(.06 + dist * .009, .07, .20) };
+    this.atk = { t: 0, S, tg, air: inAir, hit: false, dash: dist > .3, from: this.p.clone(), dist, dT: clamp(.06 + dist * .009, .07, lp ? Math.max(.2, dist / 135) : .20) };
     if (tg) { this.wantFwd.copy(tg.center).sub(this.p); if (this.st !== 'fly') this.wantFwd.y = 0; this.wantFwd.normalize(); this.fwd.copy(this.wantFwd); if (this.st === 'wall') this.leaveWall(); }
     else { const a = this.aimDir(); if (this.st !== 'wall') { this.wantFwd.set(a.x, 0, a.z).normalize(); this.fwd.copy(this.wantFwd); } if (this.st === 'ground') this.v.addScaledVector(this.wantFwd, 5); }
     if (inAir) this.rig.play('both', 'Jump_Loop', { fade: .06 }); else { const [a, b] = S.dir > 0 ? [.20, .62] : [.68, 1.02]; this.rig.play('L', 'Sword_Attack', { key: 'step' + S.dir, from: a, to: b, speed: (b - a) / S.dur, hold: true, fade: .045, restart: true }); this.rig.play('U', 'Sword_Idle', { fade: .06 }); }
@@ -54,7 +56,7 @@ export class Player {
     if (S.spin && G.has(1)) { const m = this.fx.crescent(c, q, 3.4, ICE, .62); this.waves.push({ m, dir: A.tg?.alive ? t3.copy(A.tg.center).sub(this.p).normalize().clone() : this.st === 'ground' ? this.fwd.clone() : this.aimDir(), hit: new Set() }); this.snd.dash(); }
     let n = 0; const dmg = (S.spin ? 3 : 2) * (this.slow ? 1.5 : 1);
     for (const e of G.targets()) { t2.copy(e.center).sub(this.p); const d = t2.length() - (e.rad || .5); if (e !== A.tg && (d > (S.spin ? 3.4 : 2.7) || (!S.spin && t2.normalize().dot(this.fwd) < .1))) continue; if (e === A.tg && d > 4.5) continue; const dir = t3.copy(e.center).sub(this.p).normalize().clone(); e.hurt(dmg, dir, 'blade'); n++; }
-    if (n && S.spin && A.tg && !A.tg.alive && !A.tg.site && Math.random() < .45) { G.slowT = Math.max(G.slowT, .42); this.orb = (Math.random() < .5 ? -1 : 1) * .8; this.fx.burst(A.tg.center, 24, 8, PETAL, { g: 2, drag: 2, life: 1.5, st: 1.6 }); } // now and then the last cut gets a closer look
+    if (n && S.spin && A.tg && !A.tg.alive && !A.tg.site && !G.inp?.thumbs && Math.random() < .45) { G.slowT = Math.max(G.slowT, .42); this.orb = (Math.random() < .5 ? -1 : 1) * .8; this.fx.burst(A.tg.center, 24, 8, PETAL, { g: 2, drag: 2, life: 1.5, st: 1.6 }); } // now and then the last cut gets a closer look
     if (n) { G.hitstop = S.spin ? .075 : .05; G.shake = Math.max(G.shake, S.spin ? .5 : .32); this.snd.hit(); this.addCombo(n); this.addFocus(5); if (this.st === 'air') this.v.y = Math.max(this.v.y, 3.5); }
     const r = G.reflectNear(this.p, S.spin ? 3.6 : 3.1, this.fwd, S.spin ? -1 : -.1, true); if (r) this.parry(r, true);
   }
@@ -63,12 +65,12 @@ export class Player {
   bullet(b) {
     if (this.dead) return 'miss'; if (this.inv > 0 || this.dodge) return 'miss';
     const inc = t2.copy(b.v).normalize(), facing = -inc.dot(this.aimDir());
-    if (this.guard && facing > -.35) return 'reflect'; this.auto = G.inp?.thumbs && facing > -.5 && this.focus > 5 && !this.sp; if (this.auto) { this.guardT = 1; return 'reflect'; } // no block button on a phone: he does it himself while he has focus
+    if (this.guard && facing > (G.inp?.thumbs ? -.85 : -.35)) return 'reflect'; // a thumb on Defense cannot aim as well
     this.hurt(b.dmg || 8, inc); return 'hit';
   }
   parry(n, swing, at) {
     const perfect = swing || this.guardT < .26 || this.slow || this.bonus > 0; this.deflectT = .22; this.snd.clang(perfect ? 1 : 0); const pt = at ? at.clone().sub(this.p).setLength(.95).add(this.p) : this.p.clone().addScaledVector(this.fwd, 1).addScaledVector(UP, .35); this.fx.star(pt, perfect ? 2.3 : 1.4, perfect ? ICE : HOT, .18); this.fx.sparks(pt, this.fwd, perfect ? 22 : 12); this.fx.light(pt, perfect ? 9 : 5, .16);
-    G.shake = Math.max(G.shake, .2); this.addFocus(perfect ? 8 * n : -(this.auto ? Math.max(4, G.diff.guard) : G.diff.guard) * n); if (!perfect && G.diff.guard && this.focus <= 0) { this.gbT = 1.3; this.guard = false; this.snd.hurt(); G.glitch = Math.max(G.glitch, .3); G.toast('Guard broken', 1.2); } this.addCombo(n); G.stats.reflected += n; if (perfect) G.hitstop = Math.max(G.hitstop, .03);
+    G.shake = Math.max(G.shake, .2); this.addFocus(perfect ? 8 * n : -G.diff.guard * n); if (!perfect && G.diff.guard && this.focus <= 0) { this.gbT = 1.3; this.guard = false; this.snd.hurt(); G.glitch = Math.max(G.glitch, .3); G.toast('Guard broken', 1.2); } this.addCombo(n); G.stats.reflected += n; if (perfect) G.hitstop = Math.max(G.hitstop, .03);
     if (!swing) { // meet each bullet where it actually comes in
       const f = this.fwd, l = t2.crossVectors(this.up, f).normalize(), o = pt.clone().sub(this.p), x = clamp(o.dot(l) + rand(-.25, .25), -.6, .7), y = clamp(o.y - .45 + rand(-.25, .35), -.5, .6), a = rand(6.28); this.defl = { RH: [x + .25, y, .78], B: [Math.cos(a) * .9, Math.abs(Math.sin(a)) * .9 + .1, .30], E: [rand(-.3, .3), rand(-.3, .3), 1], spine: [0, x * .5, 0] }; this.mo.pose.kick('spine', rand(-2, 1), rand(-4, 4), rand(-3, 3)); }
     this.say('reflect');
@@ -101,16 +103,16 @@ export class Player {
     if (this.dodge || this.dead || this.dodgeCd > 0) return; if (this.st === 'rail') this.leaveRail(.4); const d = this.wish.lengthSq() > .02 ? this.wish.clone().normalize() : this.fwd.clone().multiplyScalar(-1); if (this.st === 'wall') { d.addScaledVector(this.wn, 1).normalize(); this.leaveWall(); }
     this.dodge = { t: 0, d: .30, dir: d, side: d.dot(t2.crossVectors(this.fwd, UP)) > 0 ? 1 : -1 }; this.dodgeCd = .42; this.atk = null; this.snd.dash(); this.fx.ghost(ICE, .5); this.arts.petals(this.p, 7, 4); const f = d.dot(this.fwd), g = f > .5 ? 'f' : f < -.5 ? 'b' : 's', gr = this.st === 'ground', D = this.mo.bags[g].next(D => gr || !(D.clip || D.stay)); this.mo.land = null;
     if (g === 'f') { this.wantFwd.copy(d); if (this.st !== 'fly') this.wantFwd.y = 0; this.wantFwd.normalize(); this.fwd.copy(this.wantFwd); } if (D.clip) { this.mo.note(D.n); this.rig.play('both', 'Roll', { key: 'dive', from: .20, to: 1.0, speed: .8 / D.d, hold: true, fade: .05, restart: true }); } else { this.rig.play('both', 'Jump_Loop', { fade: .06, from: .4 }); if (D.stay) { this.mo.note(D.n); this.mo.land = { n: 'slide', P: Math.random() < .5 ? POSE.slide : { ...POSE.slide, LF: POSE.slide.RF.map((v, i) => i ? v : -v), RF: POSE.slide.LF.map((v, i) => i ? v : -v) }, t: 0, d: D.d, k: 34 }; } else this.mo.trick(D, { side: this.dodge.side }); } this.poseT = D.d;
-    if (G.nearMiss(this.p, 7)) { this.bonus = 1.1; this.addFocus(18); this.snd.focus(true); U.uPulse.value.set(this.p.x, this.p.y, this.p.z, .1); this.say('perfect'); G.onPerfect?.(); }
+    if (G.nearMiss(this.p, 7)) { if (G.inp?.thumbs) { this.addFocus(18); return; } this.bonus = 1.1; this.addFocus(18); this.snd.focus(true); U.uPulse.value.set(this.p.x, this.p.y, this.p.z, .1); this.say('perfect'); G.onPerfect?.(); }
   }
 
-  /** What a second hand would do on a keyboard: turn the camera along, keep swinging, and slow time when it gets close. */
+  /** What a second hand would do on a keyboard: turn the camera along and keep swinging. Slowing time and blocking stay his own choice. */
   assist(dt, inp, mx, my, moving) {
     const idle = inp.idle, turn = (w, k) => { this.yaw += Math.atan2(Math.sin(w - this.yaw), Math.cos(w - this.yaw)) * (1 - Math.exp(-k * dt)); }, tg = this.atk?.tg?.alive ? this.atk.tg : null;
     if (tg && idle > .25) { const x = tg.center.x - this.p.x, z = tg.center.z - this.p.z; turn(Math.atan2(-x, -z), 3.2); if (this.st !== 'ground' || tg.center.y - this.p.y > 3) this.pitch = damp(this.pitch, clamp(Math.atan2(tg.center.y - this.p.y, Math.hypot(x, z)), -1, 1), 2.6, dt); }
     else if (moving && idle > .45) { if (this.st === 'wall') { if (this.v.y > 6) this.pitch = damp(this.pitch, .62, 1.3, dt); } else { this.yaw -= mx * (my > -.35 ? 1.55 : .5) * dt; if (this.st !== 'fly') this.pitch = damp(this.pitch, -.07, idle > 1.2 ? 1.1 : 0, dt); } }
-    if (inp.h.slash && !this.atk && !this.dodge && !this.sp && (this.again = (this.again || 0) - dt) <= 0) { this.again = .16; this.slash(); }
-    if ((this.autoT = (this.autoT || 0) - G.rdt) <= 0 && !this.slow && this.bonus <= 0 && this.inv <= 0 && G.nearMiss(this.p, 6)) { this.autoT = 8; this.bonus = .75; this.snd.focus(true); U.uPulse.value.set(this.p.x, this.p.y, this.p.z, .1); }
+    if (inp.h.slash && !inp.h.guard && !this.atk && !this.dodge && !this.sp && !this.toss && (this.again = (this.again || 0) - dt) <= 0) { this.again = this.leapTo() ? 0 : .16; this.slash(); }
+    if (this.hurtT > .3 && G.nearMiss(this.p, 16)) G.onHint?.('defend');
   }
   update(dt, inp) {
     const rig = this.rig, v = this.v, p = this.p; for (const k of ['wallCd', 'dodgeCd', 'inv', 'landT', 'deflectT', 'stageT', 'gbT', 'ramT', 'poseT', 'railCd']) this[k] = Math.max(0, (this[k] || 0) - dt);
@@ -128,7 +130,7 @@ export class Player {
       const g = !!inp.h.guard && !this.dodge && !this.sp && !this.atk && !(this.gbT > 0); if (g && !this.guard) { this.guardT = 0; this.gp = this.mo.bags.guard.next(); } this.guard = g; if (g) this.guardT += dt;
       if (inp.hit('jump') && this.st !== 'fly') this.jump(fast && moving); if (inp.hit('slam') && (this.st === 'air' || this.st === 'fly') && (p.y - HY - floorAt(p.x, p.z, p.y) > 2.5 || inp.thumbs)) { this.slam = true; this.st = 'air'; this.atk = null; v.set(v.x * .15, -78, v.z * .15); this.rig.play('both', 'Crouch_Idle_Loop', { fade: .08 }); this.snd.dash(); this.mo.trick({ n: 'slam turn', x: 1, d: .34, p: 'tuck' }); this.say('slam'); }
     } else { this.guard = false; inp.clear(); }
-    this.powers(dt); this.arts.update(dt);
+    this.powers(dt); this.arts.update(dt); if (inp.thumbs && this.st === 'fly' && !this.sp) { this.st = 'air'; this.air = 0; this.jumps = 2; } // no flying on a phone
     // slow motion meter (drains in real time)
     if (this.slow && G.extras?.boost > 0) this.focus = 100; else if (this.slow) { this.focus -= (G.has(2) ? 7.5 : 13) * G.rdt; if (this.focus <= 0) { this.focus = 0; this.setSlow(false); } } else this.focus = Math.min(100, this.focus + 4.5 * dt); this.bonus = Math.max(0, this.bonus - G.rdt);
 
@@ -139,6 +141,7 @@ export class Player {
     if (A) { A.t += dt; if (A.dash && A.t < A.dT && A.tg?.alive) { t2.copy(A.tg.center).sub(p); const d = t2.length() - (A.tg.rad || .5) - 1.35; t2.normalize(); if (this.st === 'ground' && Math.abs(t2.y) < .35) t2.y = 0; const s = clamp(d / Math.max(.016, A.dT - A.t), 0, 150); v.copy(t2).multiplyScalar(s); free = false; this.inv = Math.max(this.inv, .05); if (t2.y > .1 && this.st === 'ground') this.st = 'air'; }
       else if (A.dash && !A.stop) { A.stop = true; v.multiplyScalar(.08); }
       const hitAt = Math.max(A.S.hit, A.dash ? A.dT : 0); if (!A.hit && A.t >= hitAt) { A.hit = true; this.strike(); } if (this.st === 'air' && !this.slam) v.y = Math.max(v.y, -1.5); if (A.t >= Math.max(A.S.dur, hitAt + .1)) { this.atk = null; } }
+    if (this.toss) { const J = this.toss, r = J.T - (J.t += dt); if (r < .04 || this.dead || this.dodge || this.sp || this.st === 'wall' || (this.st === 'ground' && J.t > .2)) this.toss = null; else { this.st = 'air'; v.set((J.to.x - p.x) / r, (J.to.y - p.y) / r + 15 * r, (J.to.z - p.z) / r); if (v.length() > 170) this.toss = null; else { free = false; this.inv = Math.max(this.inv, .1); } } } // thrown in an arc that ends exactly there
     if (free) {
       const spdMul = this.guard && !fast ? .55 : A ? .35 : 1;
       if (this.st === 'ground') {
@@ -283,8 +286,9 @@ export class Player {
     if (G.cars?.ride) return G.cars.camera(cam, dt, aspect);
     const C_ = this.sp?.cam, yaw0 = this.yaw; if (this.orb) { this.orb = G.slowT > 0 ? this.orb : 0; } this.camO = damp(this.camO || 0, (C_?.o || 0) + (this.orb || 0), 4.5, dt); this.camX = damp(this.camX || 0, C_?.d || 0, 4.5, dt); this.holdK = damp(this.holdK || 0, this.hold ? .85 : 0, this.hold ? 10 : 6, dt); if (this.hold) this.holdP = (this.holdP || new V3()).copy(this.hold); this.yaw += this.camO;
     const s = this.speed, k = clamp((s - 10) / 60, 0, 1), wall = this.st === 'wall', fly = this.st === 'fly'; const dir = this.aimDir();
-    const near = G.inp?.thumbs ? .88 : 1, wantD = near * lerp(4.4, 5.9, k) + (fly ? .5 : 0) + (wall ? .5 : 0) + this.camX; this.dist = damp(this.dist, wantD, 5, dt); const right = new V3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
-    const tgt = this.p.clone().addScaledVector(UP, wall ? .35 : .72).addScaledVector(right, .55 * (1 - k)).addScaledVector(wall ? this.wn : UP, wall ? 1.2 : 0); if (!this.camI) { this.look.copy(tgt); this.camI = true; this.holdK = 0; } if (this.holdK > .01 && this.holdP) tgt.lerp(tmp.copy(this.holdP).addScaledVector(UP, .6), this.holdK);
+    const B = G.director?.boss; this.big = damp(this.big || 0, B?.alive && B.center.distanceTo(this.p) < 20 ? (B.K.scale - 1) : 0, 2.5, dt); // room for a tall enemy
+    const near = G.inp?.thumbs ? .88 : 1, wantD = near * lerp(4.4, 5.9, k) + (fly ? .5 : 0) + (wall ? .5 : 0) + this.camX + this.big * 1.25; this.dist = damp(this.dist, wantD, 5, dt); const right = new V3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+    const tgt = this.p.clone().addScaledVector(UP, (wall ? .35 : .72) + this.big * .34).addScaledVector(right, .55 * (1 - k)).addScaledVector(wall ? this.wn : UP, wall ? 1.2 : 0); if (!this.camI) { this.look.copy(tgt); this.camI = true; this.holdK = 0; } if (this.holdK > .01 && this.holdP) tgt.lerp(tmp.copy(this.holdP).addScaledVector(UP, .6), this.holdK);
     // the look point trails the hero a touch, never far
     const lag = 1 - Math.exp(-(22 + s * .5) * dt); this.look.lerp(tgt, lag); const off = this.look.clone().sub(tgt); if (off.length() > 1.6 && this.holdK < .05) this.look.copy(tgt).add(off.setLength(1.6));
     const back = dir.clone().multiplyScalar(-1); let d = this.dist; const hit = raycast(this.look, back, d + .3, .28); if (hit.t < d + .3) d = Math.max(.9, hit.t - .15); this.dNow = damp(this.dNow, d, d < this.dNow ? 30 : 5, dt);
