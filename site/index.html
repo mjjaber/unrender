@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Unrender</title>
+<meta name="description" content="Sprint up skyscrapers, fly, slow time, reflect bullets with a katana, hijack a car, turn it into a jet and fight a giant. Free, in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Unrender">
+<meta property="og:description" content="Sprint up skyscrapers, fly, slow time, reflect bullets with a katana, hijack a car, turn it into a jet and fight a giant. Free, in your browser.">
+<meta property="og:url" content="__BASE_URL__/">
+<meta property="og:image" content="__BASE_URL__/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1716">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1716'/%3E%3Cpath d='M9 7v11a7 7 0 0 0 7 7V7z' fill='%23ffb08a'/%3E%3Cpath d='M16 25a7 7 0 0 0 7-7V7h-7' fill='none' stroke='%237ff0cf' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Unrender">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<style>
+:root{color-scheme:dark;--red:#ff5a45;--go:#ffb98f;--ice:#b9f5e4;--ink:#f3f1ea;--dim:#c4cdc7;--bg:#0b1716}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+button{font:inherit;color:inherit;cursor:pointer}
+kbd{font:600 .92em/1 Archivo,Arial,sans-serif;color:var(--ink);border:1px solid #ffffff55;border-radius:3px;padding:.18em .45em;background:#0006;white-space:nowrap}
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:max(28px,env(safe-area-inset-top)) max(28px,5vw) max(30px,env(safe-area-inset-bottom));overflow-y:auto}
+#menu{background:linear-gradient(90deg,#0b1716f2 0,#0b1716b0 30%,#0b171600 62%)}
+#pause,#end{background:#0b1716d9;justify-content:center}
+.in{width:min(440px,100%)}
+/* the title: solid on the left, only its wireframe on the right */
+h1{position:relative;margin:0 0 10px -3px;font-size:clamp(46px,8.4vw,112px);line-height:.88;font-weight:900;font-stretch:125%;letter-spacing:-.035em;width:max-content;max-width:none}
+h1 span{display:block;clip-path:polygon(0 0,58% 0,50% 100%,0 100%)}
+h1::after{content:attr(data-t);position:absolute;inset:0;color:transparent;-webkit-text-stroke:1.5px var(--ice);clip-path:polygon(60% 0,100% 0,100% 100%,52% 100%)}
+h2{margin:0 0 14px;font-size:clamp(32px,5vw,52px);line-height:1.02;font-weight:850;font-stretch:115%;letter-spacing:-.02em}
+p{margin:0 0 18px;max-width:40ch;color:var(--dim)}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
+.go button{min-height:52px;padding:0 30px;border:0;border-radius:2px;font-weight:750;font-size:18px;background:var(--go);color:#1b1410}
+.go button:hover{background:#ffcbab}
+.go button.alt{background:#ffffff14;color:var(--ink);box-shadow:inset 0 0 0 1px #ffffff40}
+.go button.alt:hover{background:#ffffff26}
+.go button:disabled{background:#ffffff14;color:var(--dim);cursor:default}
+button:focus-visible,input:focus-visible,.gp :is(button,input):focus{outline:2px solid var(--ice);outline-offset:3px}
+.load{height:3px;width:min(260px,100%);background:#ffffff1f;margin:0 0 20px;overflow:hidden}
+.load i{display:block;height:100%;background:var(--go);transform:scaleX(0);transform-origin:0 0;transition:transform .2s}
+.ready .load{display:none}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:0;font-size:14.5px;align-items:center}
+.keys dt{text-align:left}.keys dd{margin:0;color:#e2ebe7}
+.touch .keys{display:none}
+.opts{display:grid;gap:14px;margin-top:22px;font-size:15px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:0 14px;border:0;border-radius:2px;background:#ffffff12;color:var(--dim);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#1b1410;font-weight:700}
+label{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:center;min-height:44px}
+input[type=range]{width:100%;accent-color:var(--go);height:32px}
+#err{color:#ffb4aa}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 6px #000c}
+.bars{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));width:min(300px,42vw);display:grid;gap:7px;font-size:13px;font-weight:600}
+.bars div{height:9px;background:#0009;transform:skewX(-24deg);overflow:hidden}
+.bars i{display:block;height:100%;background:var(--ink);transform-origin:0 0}
+.bars .f{height:5px}.bars .f i{background:var(--ice);box-shadow:0 0 12px var(--ice)}
+.bars .low i{background:var(--red)}
+#spd{position:absolute;right:max(26px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));font-size:22px;font-weight:800;font-stretch:115%;font-variant-numeric:tabular-nums}
+#goal{position:absolute;left:max(24px,env(safe-area-inset-left));top:max(22px,env(safe-area-inset-top));font-size:16px;font-weight:650}
+#toast{position:absolute;left:0;right:0;top:19%;text-align:center;font-size:clamp(20px,3.2vw,34px);font-weight:850;font-stretch:115%;letter-spacing:-.01em;padding:0 20px;opacity:0;transition:opacity .25s}
+#hint{position:absolute;left:50%;transform:translateX(-50%);bottom:15%;max-width:min(520px,90vw);text-align:center;font-size:17px;background:#0b1716b3;padding:9px 16px;border-radius:3px;opacity:0;transition:opacity .25s}
+#toast.on,#hint.on{opacity:1}
+#take{position:absolute;left:50%;transform:translateX(-50%);top:58%;font-size:18px;font-weight:750;white-space:nowrap;background:#0b1716b3;padding:9px 16px;border-radius:3px}
+#ctl{position:absolute;right:max(26px,env(safe-area-inset-right));bottom:calc(max(24px,env(safe-area-inset-bottom)) + 38px);display:grid;gap:5px;justify-items:end;font-size:14px;font-weight:650}#ctl[hidden]{display:none}.touch #ctl{display:none}
+.veh #move{bottom:auto;top:27%}.veh #hint{bottom:calc(max(26px,env(safe-area-inset-bottom)) + 64px)}
+.veh #dot{width:26px;height:26px;margin:-13px;background:none;border:2px solid #fffd;box-shadow:0 0 5px #0009,inset 0 0 5px #0006}
+#lock{position:absolute;left:0;top:0}#lock i{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border:2px solid var(--red);transform:rotate(45deg)}
+#combo{position:absolute;right:max(28px,6vw);top:34%;text-align:right;opacity:0;transition:opacity .2s;font-size:15px;font-weight:650;color:var(--ice)}
+#combo.on{opacity:1}#combo b{display:block;font-size:72px;line-height:.9;font-weight:900;font-stretch:125%;color:var(--ink)}
+#dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fffc;box-shadow:0 0 5px #000}
+#boss{position:absolute;left:50%;top:max(24px,env(safe-area-inset-top));transform:translateX(-50%);width:min(560px,64vw);text-align:center;font-weight:800;font-size:17px;font-stretch:115%}
+#boss div{height:8px;margin-top:6px;background:#000a;overflow:hidden}#boss i{display:block;height:100%;background:var(--red);transform-origin:0 0}
+.mark{position:absolute;left:0;top:0;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.mark i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;transform:rotate(45deg);border:2px solid var(--red);background:#0b171680}
+.mark.open i{border-color:var(--ice);background:var(--ice)}
+.mark span{position:absolute;left:18px;top:-11px;white-space:nowrap}
+#endstats{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;margin:0 0 26px;font-size:18px}#endstats dt{color:var(--dim)}#endstats dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+#touch{position:fixed;inset:0;pointer-events:none}
+body:not(.playing) #touch,body:not(.playing) #hud{visibility:hidden}
+.cred{margin:26px 0 0;font-size:13px}
+.diff{margin:0 0 14px}#powers{margin:4px 0 0;padding-left:18px;color:var(--dim)}
+#frag{position:absolute;left:max(24px,env(safe-area-inset-left));top:48px;font-size:14px;font-weight:600;color:var(--ice)}
+#fps{position:absolute;right:max(26px,env(safe-area-inset-right));top:max(22px,env(safe-area-inset-top));font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+.touch #frag{top:66px;font-size:12.5px}.touch #fps{top:14px;right:calc(max(10px,env(safe-area-inset-right)) + 60px)}
+.mark.run i{border-color:#ffc266;border-radius:50%}
+.mark.calm i{border-color:#7ff0cf}
+#move{position:absolute;left:0;right:0;bottom:calc(24% + 26px);text-align:center;font-size:clamp(22px,3vw,36px);font-weight:850;font-stretch:125%;letter-spacing:-.01em;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s}
+#move.on{opacity:1;transform:none}
+#sp{font-size:13px;font-weight:650;color:var(--ice);opacity:.35;transition:opacity .2s}#sp.on{opacity:1}
+/* thumbs: sizes follow the height of the screen, positions follow the reach of a thumb from the lower corners */
+#touch{--u:clamp(49px,15.4svh,74px);--r:max(10px,env(safe-area-inset-right));--b:max(6px,env(safe-area-inset-bottom))}
+#touch button{pointer-events:auto;touch-action:none;position:absolute;display:grid;justify-items:center;align-content:center;gap:1px;width:calc(var(--u)*.95);height:calc(var(--u)*.95);padding:0;border:1.5px solid #ffffff52;border-radius:50%;background:#0b171673;font-size:11.5px;line-height:1.15;font-weight:700;color:var(--ink);text-shadow:0 1px 3px #000;-webkit-tap-highlight-color:transparent}
+#touch svg,#take svg{width:44%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#touch button.on{background:#ffffff57;transform:scale(.94)}
+#touch .dimmed{opacity:.38}
+#touch #t1{width:calc(var(--u)*1.36);height:calc(var(--u)*1.36);right:calc(var(--r) + var(--u)*.3);bottom:calc(var(--b) + var(--u)*.4);background:#ff5a4538;border-color:#ffb9a8b0;font-size:13px}
+#touch #t2{width:calc(var(--u)*1.12);height:calc(var(--u)*1.12);right:calc(var(--r) + var(--u)*1.86);bottom:calc(var(--b) + var(--u)*.16);font-size:12.5px}
+#touch #t3{right:calc(var(--r) + var(--u)*1.5);bottom:calc(var(--b) + var(--u)*1.58)}
+#touch #t4{right:calc(var(--r) + var(--u)*.3);bottom:calc(var(--b) + var(--u)*2)}
+#touch #t5{right:calc(var(--r) + var(--u)*1.2);bottom:calc(var(--b) + var(--u)*2.82);color:var(--ice);border-color:#b9f5e480}
+#touch #tpause{width:44px;height:44px;right:var(--r);top:max(8px,env(safe-area-inset-top));border-radius:4px;border-color:#ffffff30}#touch #tpause svg{width:26px}
+#zone{pointer-events:auto;touch-action:none;position:absolute;left:0;top:26%;bottom:0;width:44%}
+#stick{position:absolute;left:calc(max(14px,env(safe-area-inset-left)) + 74px);top:calc(100% - max(12px,env(safe-area-inset-bottom)) - 74px);width:96px;height:96px;margin:-48px;border-radius:50%;border:1.5px solid #ffffff70;background:#0b171640;opacity:.55;transition:opacity .15s}
+#stick.on{opacity:1}#stick.fast{border-color:var(--ice);box-shadow:0 0 18px #b9f5e480}
+#nub{position:absolute;left:25px;top:25px;width:43px;height:43px;border-radius:50%;background:#ffffff70}#stick.fast #nub{background:var(--ice)}
+.gp #touch{display:none}.touch #hud{z-index:1}
+.panel{justify-content:flex-start!important}.panel>.in{margin:auto 0}#menu>.in{margin-bottom:0}
+.touch #pause .in{width:min(780px,100%)}.touch #pause h2{margin:0 0 8px;font-size:26px}.touch #pause .go{margin-bottom:14px}.touch #pause .opts{grid-template-columns:auto minmax(190px,1fr);gap:12px 30px;margin-top:0}.touch #pause .cred{font-size:12px}
+.thumbs,#turn{display:none}.touch .thumbs{display:block}
+.touch #goal{top:max(10px,env(safe-area-inset-top));font-size:14px}.touch #combo{top:12px;right:calc(max(10px,env(safe-area-inset-right)) + 58px);font-size:12px}.touch #combo b{font-size:34px}
+.touch #take{pointer-events:auto;display:flex;align-items:center;gap:9px;top:auto;bottom:max(16px,env(safe-area-inset-bottom));min-height:50px;padding:0 20px;font-size:16px;background:var(--go);color:#1b1410;text-shadow:none;border-radius:3px}.touch #take svg{width:26px}
+.touch #hint,.touch.veh #hint{bottom:max(16px,env(safe-area-inset-bottom));font-size:14.5px;line-height:1.3;padding:8px 13px;width:max-content;max-width:min(340px,calc(100vw - 470px))}.touch #hint{transition:none}
+.touch:has(#take:not([hidden])) #hint{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px)}
+.touch .mark{font-size:12.5px}.touch #move{font-size:22px;bottom:auto;top:32%}.touch #boss{left:55%;width:31vw;font-size:13.5px;top:max(8px,env(safe-area-inset-top))}.touch #boss div{margin-top:3px;height:6px}
+@media(orientation:portrait) and (max-width:700px){.touch #turn{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:14px;padding:32px;text-align:center;background:var(--bg);font-size:24px;font-stretch:115%}#turn p{font-size:15px;margin:0;max-width:30ch}#turn svg{width:84px;fill:none;stroke:var(--ice);stroke-width:1.4;stroke-linecap:round;animation:turn 2.6s ease-in-out infinite}#turn button{min-height:50px;padding:0 26px;border:0;border-radius:2px;background:var(--go);color:#1b1410;font-weight:750;font-size:17px;margin-top:6px}}
+@keyframes turn{0%,20%{transform:none}55%,100%{transform:rotate(-90deg)}}
+.touch .bars{bottom:auto;top:max(34px,calc(env(safe-area-inset-top) + 24px));width:150px;gap:4px}.touch .bars div{height:7px}.touch .bars .f{height:4px}.touch .bars #sp{display:none}.playing.gp{cursor:none}
+dd{text-shadow:0 0 3px #0b1716,0 1px 8px #0b1716}
+.touch #spd,.touch #sp kbd{display:none}
+@media(max-height:480px){.touch #toast{font-size:19px;top:21%;padding:0 22% 0 184px}.touch .panel{padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}.touch #menu p{margin-bottom:10px}.touch h1{margin-bottom:6px}#hint{font-size:13px;padding:7px 12px;max-width:44vw;bottom:22%}#move{bottom:calc(22% + 72px)}}
+@media(max-width:700px){#menu{background:linear-gradient(0deg,#0b1716f5 0,#0b1716c0 46%,#0b171600 78%)}#combo b{font-size:48px}}
+@media(max-height:640px){.keys{grid-template-columns:auto 1fr auto 1fr}.in{width:min(640px,100%)}h1{font-size:clamp(40px,7vw,64px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+
+<div id="hud" hidden>
+  <div id="goal"></div>
+  <div id="frag"></div>
+  <div id="fps" hidden></div>
+  <div id="boss" hidden><span id="bn">The Warden</span><div><i id="bh"></i></div></div>
+  <div id="marks"></div>
+  <div id="dot"></div>
+  <div id="toast" role="status"></div>
+  <div id="hint"></div>
+  <div id="combo"><b id="cn">0</b>hits</div>
+  <div id="move" role="status"></div>
+  <div class="bars"><span id="sp" data-k="special">Special ready <kbd>R</kbd></span><div><i id="hp"></i></div><div class="f"><i id="fo"></i></div></div>
+  <div id="take" hidden></div>
+  <div id="lock" hidden><i></i></div>
+  <div id="ctl" hidden></div>
+  <div id="spd"></div>
+</div>
+
+<div id="touch" hidden>
+  <div id="zone"></div>
+  <div id="stick"><div id="nub"></div></div>
+  <button id="t1" data-a="slash"></button>
+  <button id="t2" data-a="jump"></button>
+  <button id="t3" data-a="dodge"></button>
+  <button id="t4" data-a="fly"></button>
+  <button id="t5" data-a="special"></button>
+  <button id="tpause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+</div>
+
+<div id="turn"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.500h2"/></svg><b>Turn your phone sideways</b><p>If the picture does not turn, switch off your phone's rotation lock.</p><button id="full">Turn it for me</button></div>
+
+<section id="menu" class="panel"><div class="in">
+  <h1 data-t="UNRENDER"><span>UNRENDER</span></h1>
+  <p>The city is a simulation, and five anchors hold it together. You are the one thing in it that isn't finished loading.</p>
+  <div class="load"><i id="bar"></i></div>
+  <div class="seg diff" role="group" aria-label="Difficulty"><button data-d="story">Story</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div>
+  <div class="go"><button id="play" disabled>Loading</button><button id="sun" class="alt" disabled>Fight Ashmaw</button></div>
+  <p id="padmsg" hidden></p>
+  <p id="cont" hidden>Your progress is saved. Play picks up from there.</p>
+  <p id="err"></p>
+  <p class="thumbs">Left thumb moves, right thumb looks and fights. Blocking and slow motion happen by themselves.</p>
+  <p id="ios" class="thumbs" hidden>For full screen, tap Share, then Add to Home Screen.</p>
+  <dl class="keys">
+    <dt data-k="move"><kbd>W A S D</kbd> <kbd>Mouse</kbd></dt><dd>Move and look</dd>
+    <dt data-k="speed"><kbd>Shift</kbd></dt><dd>Super speed, also up walls</dd>
+    <dt data-k="jump"><kbd>Space</kbd></dt><dd>Jump, flip, leap off a wall</dd>
+    <dt data-k="fly"><kbd>F</kbd></dt><dd>Fly. Next to a car: take it. In the car: turn it into a jet and back</dd>
+    <dt data-k="slash"><kbd>Left mouse</kbd></dt><dd>Katana. In a car or jet: rockets</dd>
+    <dt data-k="guard"><kbd>Right mouse</kbd></dt><dd>Reflect bullets, best when timed</dd>
+    <dt data-k="focus"><kbd>Q</kbd></dt><dd>Slow time</dd>
+    <dt data-k="dodge"><kbd>E</kbd></dt><dd>Dodge. In a car or jet: get out</dd>
+    <dt data-k="slam"><kbd>C</kbd></dt><dd>Slam down from the air</dd>
+    <dt data-k="special"><kbd>R</kbd></dt><dd>Special move</dd>
+    <dt data-k="show"><kbd>G</kbd></dt><dd>Show off</dd>
+  </dl>
+</div></section>
+
+<section id="pause" class="panel" hidden><div class="in">
+  <h2>Paused</h2>
+  <div class="go"><button id="resume">Resume</button><button id="sun2" class="alt">Fight Ashmaw</button><button id="restart" class="alt">Start over</button></div>
+  <div class="opts">
+    <div>Graphics<div class="seg" style="margin-top:6px"><button data-q="auto">Auto</button><button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high">High</button><button id="fpsb" aria-pressed="false">Show frame rate</button></div></div>
+    <div>Difficulty<div class="seg" style="margin-top:6px"><button data-d="story">Story</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div></div>
+    <div id="sunb" hidden></div>
+    <div id="pw" hidden>Your powers<ul id="powers"></ul></div>
+    <label>Look speed<input id="sens" type="range" min=".3" max="2.5" step=".05" value="1"></label>
+    <label>Volume<input id="vol" type="range" min="0" max="1" step=".05" value=".8"></label>
+  </div>
+  <p class="cred">Character rig and animations: Quaternius, Universal Animation Library (CC0). Rendering: three.js (MIT). Everything else is generated by the game's own code.</p>
+</div></section>
+
+<section id="end" class="panel" hidden><div class="in">
+  <h2>You got out</h2>
+  <p>The Warden is gone and the city has nothing left to hide behind.</p>
+  <dl id="endstats"></dl>
+  <div class="go"><button id="free">Keep flying</button><button id="again" class="alt">Play again</button></div>
+</div></section>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
