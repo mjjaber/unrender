@@ -1,9 +1,9 @@
 // Keyboard + mouse, gamepad, and touch, all reduced to the same few actions.
 import { clamp } from './shared.js';
-const KEY = { KeyW: 'up', ArrowUp: 'up', KeyS: 'dn', ArrowDown: 'dn', KeyA: 'lf', ArrowLeft: 'lf', KeyD: 'rt', ArrowRight: 'rt', Space: 'jump', ShiftLeft: 'speed', ShiftRight: 'speed', KeyF: 'fly', KeyQ: 'focus', KeyE: 'dodge', KeyC: 'slam', KeyJ: 'slash', KeyK: 'guard', KeyM: 'mute', KeyR: 'special', KeyG: 'show' };
-const PAD = { 0: 'jump', 1: 'dodge', 2: 'slash', 3: 'fly', 4: 'focus', 5: 'guard', 6: 'special', 7: 'speed', 11: 'slam', 12: 'special', 13: 'show' };
-const PADS = { xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick click', 'Right stick click', 'D-pad up', 'D-pad down'], ps: ['Cross', 'Circle', 'Square', 'Triangle', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options', 'L3', 'R3', 'D-pad up', 'D-pad down'], nin: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', 'Minus', 'Plus', 'Left stick click', 'Right stick click', 'D-pad up', 'D-pad down'] };
-const PADOF = { jump: 0, dodge: 1, slash: 2, fly: 3, focus: 4, guard: 5, special: 6, speed: 7, start: 9, slam: 11, show: 13 };
+const KEY = { KeyW: 'up', ArrowUp: 'up', KeyS: 'dn', ArrowDown: 'dn', KeyA: 'lf', ArrowLeft: 'lf', KeyD: 'rt', ArrowRight: 'rt', Space: 'jump', ShiftLeft: 'speed', ShiftRight: 'speed', KeyF: 'fly', KeyQ: 'focus', KeyE: 'dodge', KeyC: 'slam', KeyJ: 'slash', KeyK: 'guard', KeyM: 'mute', KeyR: 'special', KeyG: 'show', KeyX: 'swap', KeyZ: 'swapL' };
+const PAD = { 0: 'jump', 1: 'dodge', 2: 'slash', 3: 'fly', 4: 'focus', 5: 'guard', 6: 'special', 7: 'speed', 11: 'slam', 12: 'special', 13: 'show', 14: 'swapL', 15: 'swap' };
+const PADS = { xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick click', 'Right stick click', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'], ps: ['Cross', 'Circle', 'Square', 'Triangle', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options', 'L3', 'R3', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'], nin: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', 'Minus', 'Plus', 'Left stick click', 'Right stick click', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'] };
+const PADOF = { jump: 0, dodge: 1, slash: 2, fly: 3, focus: 4, guard: 5, special: 6, speed: 7, start: 9, slam: 11, show: 13, swap: 15 };
 const dead = (x = 0, y = 0) => { const l = Math.hypot(x, y); if (!(l > .15)) return [0, 0]; const k = Math.min(1, (l - .15) / .8) / l; return [x * k, y * k]; };
 export class Input {
   constructor(el) {

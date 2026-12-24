@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { G, U, GLSL, clamp, lerp, damp, rand } from './shared.js';
 import { floorAt, inside, raycast } from './world.js';
-import { ICE, HOT, PETAL, Ribbon } from './fx.js';
+import { TINT as ICE, HOT, TINT2 as PETAL, Ribbon } from './fx.js';
 import { katana } from './rig.js';
 import { Bag, POSE } from './moves.js';
 import { koiGeometry } from './wild.js';

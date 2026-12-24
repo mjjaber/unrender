@@ -6,6 +6,8 @@
 
 A third-person action game that runs in the browser, with nothing to install. Sprint up skyscrapers, slow time, send bullets back with a katana, hijack a car that fires rockets, and bring buildings down.
 
+The first time you play, a short story shows how you get there: a rainy evening, a message from Juno, and a headset on the table. Every scene has a Skip button, and the menu can play the intro again.
+
 It needs a browser with WebGL 2 (current Chrome, Edge, Firefox or Safari). On a weak computer, pause and set Graphics to Low.
 
 On a phone the game is always in landscape, even with the rotation lock on. The menu has a Full screen button. iPhones only allow full screen from a Home Screen icon, so there the button shows how to add one.
@@ -23,19 +25,24 @@ You can't outrun a hunter or Ashmaw: they follow you across the whole city. Each
 
 ## The Skywalls
 
-Long walls hang in the air from the first rooftop to a crown high above the city. Jump on the first wall, or pick Skywalls in the menu.
+Long walls hang in the air above the city. There are eight levels, all open from the start. Pick one under Skywalls in the menu, or jump on the first wall from the first rooftop.
 
-| Stretch | What it asks for |
+| Level | What it is |
 | --- | --- |
-| 1. The first rooftop | Long, wide walls, one after the other |
-| 2. Red lines | Go over or under the red panels |
-| 3. The shaft | Straight up, jumping from side to side |
-| 4. Restless walls | Walls that slide while you run |
-| 5. Blink | Walls that come and go |
-| 6. Falling behind | Walls that crumble behind you |
-| 7. The last wall | Straight up between moving red bars |
+| The Crown | The long climb from the first rooftop to the crown of the city, a bit of everything |
+| Slipstream | Green strips double your speed, and the gaps grow with you |
+| Corkscrew | Run round the inside of the towers, and the corners carry you up |
+| Slingshot | Jump through a ring and it throws you across the city |
+| Outrun | Something deletes the city behind you |
+| Over the Edge | Straight up one side of a tower, straight down the other |
+| Rush Hour | The walls are trains |
+| The Long Way Up | All of it, up to a second crown |
 
-A fall takes you back to the last platform and costs nothing but time. Platforms and your best time are saved. Reaching the crown gives you a third jump in the air and a golden blade. More long walls float all over the city, just for running.
+A fall takes you back to the last platform and costs nothing but time. Each level has bronze, silver and gold times, and your best run comes along as a golden light to race. Reaching the crown gives you a third jump in the air. More long walls float all over the city, just for running.
+
+## The weapons
+
+Twelve weapons are hidden in the city. Walk up to one and take it. Each one has its own trail, its own marks on the ground and walls, and its own sound: Ember burns, Winterbite freezes the ground, Stormcall throws lightning, and there are Petalfall, Eventide, Prism, Tidebound, Hollow Moon, Groundswell, Loud One, Zero and Crownlight. They look different and hit the same. You keep what you find.
 
 ## Controls
 
@@ -50,13 +57,14 @@ A fall takes you back to the last platform and costs nothing but time. Platforms
 | Slow time | Q | LB |
 | Dodge | E | B |
 | Special move | R | LT |
-| Take a car | F | Y |
+| Take a car or a weapon | F | Y |
+| Change weapon | X, Z | D-pad right, left |
 | Rockets, in a car | Left mouse | X |
 | Get out | E | B |
 
 ### Phone
 
-The left thumb runs. Push it past the ring and it catches fire: that is boost. The right thumb drags to look and uses six buttons: Attack, Jump, Dodge, Slow-mo, Defense and Special. There is no flying on a phone.
+The left thumb runs. Push it past the ring and it catches fire: that is boost. The right thumb drags to look and uses six buttons: Attack, Jump, Dodge, Slow-mo, Defense and Special. Buttons to take a car or a weapon, and to change weapon, show up when you need them. There is no flying on a phone.
 
 ## Music
 
@@ -75,7 +83,8 @@ Then open http://localhost:8000.
 ## How it is put together
 
 - `site/` is the whole game: plain JavaScript modules, no build step.
-- `tools/` holds the scripts that sculpt Ashmaw into `site/assets/ashmaw.json`.
+- `site/js/scenes.js` is the story, `room.js` the living room, `levels.js` the Skywalls and `weapons.js` the weapons.
+- `tools/` holds the scripts that sculpt Ashmaw into `site/assets/ashmaw.json` and pick the sitting animations for `site/assets/scenes.json`.
 - `tools/audio/` holds the Python scripts that synthesize every track and sound effect. They need numpy, scipy, numba, pyloudnorm and ffmpeg.
 - Every push to `main` puts the game online through GitHub Actions.
 

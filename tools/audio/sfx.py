@@ -123,7 +123,47 @@ def _(): return [room(mix((impact(26).mean(0), 0, 1.), (lp(sat(supersaw([38, 45,
 @s('win', .85)
 def _(): return [room(mix((impact(33).mean(0), 0, .7), *[(supersaw(c, N(d), .16, 7).mean(0) * env(N(d), .005, 1.2, .5, .1), t, .7) for c, t, d in (([57, 64, 69, 73], 0, .42), ([59, 66, 71, 74], .44, .42), ([64, 68, 71, 76], .88, .42), ([57, 64, 69, 76, 81], 1.32, 2.2))], *[(fmbell(m, N(.9), 2, 1.2, .3), 1.34 + i * .09, .35) for i, m in enumerate((81, 85, 88, 93))]), 2.4, .35, .9)]
 
-PHONE = dict(hit=-10, kill=-9.5, clang=-11, shot=-13.5, swing=-15, boom=-9.5, crumble=-11, crash=-10.5, hurt=-12, land=-16, foot=-27, jump=-19, dash=-14, rocket=-12, roar=-10, snarl=-12, shatter=-10, focusOn=-12, focusOff=-16, boss=-10, round=-11, win=-10, blink=-14, zap=-14, shield=-14, door=-17, grind=-24, skid=-20, warn=-19, ui=-19, horn=-22, whiz=-17, spider=-21, pick=-15, bell=-15, gate=-15, rail=-18, solo=-12, jelly=-17)
+# ---------- the weapons: one short voice each, all of them pitched, none of them hiss ----------
+def crackle(n, d, lo=300, hi=1500): return lp(chips(n, d, lo, hi, .006), 2600)
+@s('w_fire', .6)
+def _(): return [room(mix((lp(bp(nz(.42), sweep(.42, 170 * p, 520 * p, .6), 1.1), 900) * np.sin(np.pi * np.linspace(0, 1, N(.42)) ** .5) ** 2 * 2.2, 0, 1), (sine(sweep(.4, 90 * p, 170 * p)) * e(.4, .05, .12), 0, .55), (crackle(16, .34), .04, .5)), .6, .15, .2, 2200) for p in (1, .88, 1.13)]
+@s('w_ice', .5)
+def _(): return [room(mix(*[(fmbell(m + p, N(.5), 3.5, .9, .12), i * .028, .5) for i, m in enumerate((86, 93, 98, 91))], (chips(16, .25, 1900, 4200, .010), .02, .22)), 1.6, .4, .5) for p in (0, 2, -3)]
+@s('w_spark', .5)
+def _(): return [mix((lp(square(sweep(.2, 210 * p, 95 * p) * (1 + .3 * np.sign(np.sin(np.arange(N(.2)) / SR * 900))), None, .3), 2600) * e(.2, .001, .05), 0, .6), (crackle(14, .16, 700, 2600), 0, .8), (thump(230 * p, 70, .12, .03), 0, .5)) for p in (1, .84, 1.2)]
+@s('w_soft', .45)
+def _(): return [room(mix(*[(fmbell(m + p, N(.7), 1, .5, .2), i * .045, .5) for i, m in enumerate((74, 79, 83))]), 1.8, .4, .6) for p in (0, 2, 5)]
+@s('w_deep', .8)
+def _(): return [room(mix((sine(sweep(.8, 120 * p, 34, .7)) * e(.8, .02, .26), 0, 1), (lp(supersaw([41, 47.5], N(.8), .25, 5).mean(0), sweep(.8, 900, 130)) * e(.8, .06, .22), 0, .7)), 1.8, .35, .5, 1800) for p in (1, .86)]
+@s('w_glass', .45)
+def _(): return [room(mix(*[(fmbell(m + p, N(.6), 2.76, .7, .16), i * .036, .42) for i, m in enumerate((76, 80, 83, 88, 92))]), 2.0, .4, .6) for p in (0, 2, -3)]
+@s('w_water', .5)
+def _(): return [mix(*[(sine(sweep(.12, f * p, f * p * 1.9, .7)) * e(.12, .004, .03), i * .05 + .01, .7) for i, f in enumerate((310, 420, 360, 520))], (lp(bp(nz(.3), sweep(.3, 260, 620), 1.2), 900) * np.sin(np.pi * np.linspace(0, 1, N(.3))) ** 2, 0, .9)) for p in (1, .85, 1.18)]
+@s('w_heavy', .95)
+def _(): return [room(mix((thump(105 * p, 34, .5, .13), 0, 1.1), (lp(chips(12, .3, 180, 800, .014), 1300), .03, .45), (modes([196 * p, 311 * p, 466 * p], .5, .10), 0, .3)), .9, .2, .3, 1800) for p in (1, .88, 1.12)]
+@s('w_chord', .6)
+def _(): return [room(lp(sat(sum((saw(hz(m + p) * (1 + c), N(.75)) for m in (40, 47, 52, 59) for c in (-.002, .002))) * .22, 6), sweep(.75, 3000, 900)) * e(.75, .002, .22), 1.2, .25, .4) for p in (0, 3, 5, 7)]
+@s('w_bit', .4)
+def _(): return [mix(*[(square(hz(m + p), N(.055), .25) * e(.055, .001, .04), i * .05, .6) for i, m in enumerate(L)]) for p, L in ((0, (76, 83, 88)), (0, (88, 81, 76)), (3, (76, 88, 83)))]
+# ---------- things found, thrown and seen ----------
+@s('found', .7)
+def _(): return [room(mix((supersaw([57, 64, 69, 73], N(1.5), .14, 5).mean(0) * env(N(1.5), .05, .6, .2, .3), 0, .5), *[(fmbell(m, N(1.1), 2, 1.1, .34), .05 + i * .075, .5) for i, m in enumerate((69, 73, 76, 81, 85, 88))]), 2.4, .4, .8)]
+@s('launch', .85)
+def _(): return [room(mix((sine(sweep(.7, 95 * p, 640 * p, 1.4)) * e(.7, .03, .24, .1), 0, .6), (thump(170 * p, 44, .4, .12), 0, 1), *[(fmbell(m, N(.7), 2, 1.3, .2), .04 + i * .05, .4) for i, m in enumerate((64, 71, 76, 83))]), 1.6, .3, .5) for p in (1, 1.12)]
+@s('go3', .6)
+def _(): return [mix((fmbell(69, N(.3), 2, 1.6, .10), 0, 1), (thump(160, 60, .14, .04), 0, .6))]
+@s('medal', .8)
+def _(): return [room(mix(*[(fmbell(m, N(1.4), 2, 1.2, .42), i * .10, .5) for i, m in enumerate((72, 76, 79, 84, 88))], (supersaw([48, 55, 60, 64], N(1.6), .14, 5).mean(0) * env(N(1.6), .02, .7, .25, .3), .1, .6)), 2.4, .35, .9)]
+@s('msg', .5)
+def _(): return [room(mix((sine(hz(79), N(.16)) * e(.16, .004, .05), 0, .8), (sine(hz(84), N(.3)) * e(.3, .004, .10), .11, .8)), .8, .2, .3)]
+@s('buzz', .6)
+def _(): return [lp(square(150 + 6 * np.sin(np.arange(N(.34)) / SR * 130), None, .4), 900) * np.minimum(1, np.minimum(np.linspace(0, 20, N(.34)), np.linspace(20, 0, N(.34)))) * .6]
+@s('strap', .5)
+def _(): return [mix((thump(210, 90, .08, .02), 0, .8), (modes([1150, 1870], .07, .012), .012, .4), (thump(170, 80, .10, .025), .17, .9), (modes([980, 1640], .08, .014), .18, .45))]
+@s('boot', .9)
+def _(): d = 3.4; k = np.linspace(0, 1, N(d)); return [room(mix((sine(sweep(d, 40, 520, 2.2)) * k ** 2 * np.minimum(1, (1 - k) * 14), 0, .55), (lp(supersaw([45, 52, 57, 61, 64], N(d), .16, 7).mean(0), sweep(d, 180, 3600, 1.8)) * k ** 1.3 * np.minimum(1, (1 - k) * 14), 0, .75), *[(fmbell(57 + n, N(.8), 2, 1.1, .24), t, .4) for n, t in ((0, .15), (7, .55), (12, .9), (16, 1.2), (19, 1.46), (24, 1.7), (28, 1.92), (31, 2.12), (36, 2.3), (40, 2.46), (43, 2.6), (48, 2.74))]), 2.2, .35, .8)]
+
+PHONE = dict(hit=-10, kill=-9.5, clang=-11, shot=-13.5, swing=-15, boom=-9.5, crumble=-11, crash=-10.5, hurt=-12, land=-16, foot=-27, jump=-19, dash=-14, rocket=-12, roar=-10, snarl=-12, shatter=-10, focusOn=-12, focusOff=-16, boss=-10, round=-11, win=-10, blink=-14, zap=-14, shield=-14, door=-17, grind=-24, skid=-20, warn=-19, ui=-19, horn=-22, whiz=-17, spider=-21, pick=-15, bell=-15, gate=-15, rail=-18, solo=-12, jelly=-17, w_fire=-17, w_ice=-18, w_spark=-18, w_soft=-19, w_deep=-15, w_glass=-18, w_water=-18, w_heavy=-13, w_chord=-15, w_bit=-20, found=-12, launch=-12, go3=-15, medal=-12, msg=-17, buzz=-20, strap=-18, boot=-12)
 def loud(x): w = int(.05 * SR); return 10 * np.log10(np.convolve(np.pad(x, (0, w)) ** 2, np.ones(w) / w, 'valid').max() + 1e-9)
 def small(x, want):
     """Phone speakers play almost nothing below 350 Hz, so the weight of a sound is repeated as harmonics they can play."""

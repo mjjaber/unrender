@@ -70,6 +70,8 @@ export class Sound {
   spider(p) { this.play('spider', .55, 1, p); }
   round() { this.play('round', .85); this.dip(.35, 1.4); }
   bossIn() { this.play('boss', 1); this.dip(.25, 1.8); }
+  weapon(n, v = 1, r = 1) { this.play('w_' + n, .7 * v, r); }
+  found() { this.play('found', .9); this.dip(.35, 1.6); }
   win() { this.play('win', 1); this.dip(.15, 3.2); }
   /** The engine: three warm voices through one filter that opens with the revs. */
   engine(on, k = 0, boost = 0) {
@@ -90,12 +92,18 @@ export class Sound {
   /** A shuffled round of all of them; none comes back until at least two others have played. */
   pickNext() { if (!this.bag.length) { const last = [...this.played.slice(-2), this.track], all = POOL, mix = l => l.map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]); this.bag = this.played.length < 2 ? mix(all.filter(k => k !== this.track)) : [...mix(all.filter(k => !last.includes(k))), ...mix(all.filter(k => last.includes(k) && k !== this.track))]; } const i = this.bag.shift(); return i === this.track && this.bag.length ? this.pickNext() : i === this.track ? POOL[(POOL.indexOf(i) + 1) % POOL.length] : i; }
   skip() { if (this.on) this.go(this.nxt ?? this.pickNext(), 0, 1.5); }
+  roomGet() { this.roomRaw ||= get('room.mp3', 'arrayBuffer'); this.roomRaw.catch(() => { this.roomRaw = null; }); return this.roomRaw; }
+  /** The quiet piece for the living room. While it plays, the soundtrack is silent. */
+  async room(on, fade = 1, quiet = on) {
+    if (!this.on) return; const c = this.ctx, id = this.roomId = (this.roomId || 0) + 1; this.quiet = quiet; const o = this.rm; if (o) { this.rm = null; const t = c.currentTime; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + fade); o.s.stop(t + fade + .1); } if (!on) return;
+    try { this.roomFile ||= this.roomGet().then(b => this.decode(b)); const b = await this.roomFile; if (id !== this.roomId) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.linearRampToValueAtTime(this.mvol * .85, c.currentTime + 1.2); s.connect(g).connect(this.out); s.start(); this.rm = { s, g }; } catch (e) { this.roomFile = null; console.warn('room', e); }
+  }
   /** A boss brings his own track, straight to the drop. */
   boss(i) { if (this.on && this.track !== i) this.go(i, Math.max(0, TRACKS[i][1] - 2.2), 1.6); this.bag = this.bag.filter(k => k !== i); }
   /** called every frame */
   tick(dt = .016) {
-    if (!this.on || this.ctx.state !== 'running') return; const now = this.ctx.currentTime, play = G.state === 'play', ts = play ? clamp(G.ts, .12, 1) : 1, slow = clamp((1 - ts) / .8, 0, 1), h = this.heat; if (this.en && (!play || !G.cars?.ride)) this.engine(0);
-    const rate = lerp(1, .56, slow), C = this.cur; this.mus.gain.setTargetAtTime(this.mvol * (play ? .40 + .26 * clamp(h * 1.3, 0, 1) : .30), now, .4); this.lp.frequency.setTargetAtTime(!play ? 850 : lerp(lerp(5200, 17000, clamp(h * 1.5, 0, 1)), 520, slow ** .6), now, slow > .1 ? .06 : .25);
+    if (!this.on || this.ctx.state !== 'running') return; const now = this.ctx.currentTime, play = G.state === 'play' || G.state === 'scene', ts = play ? clamp(G.ts, .12, 1) : 1, slow = clamp((1 - ts) / .8, 0, 1), h = this.heat; if (this.en && (!play || !G.cars?.ride)) this.engine(0);
+    const rate = lerp(1, .56, slow), C = this.cur; this.mus.gain.setTargetAtTime(this.quiet ? 0 : this.mvol * (play ? .40 + .26 * clamp(h * 1.3, 0, 1) : .30), now, this.quiet ? .15 : .4); this.lp.frequency.setTargetAtTime(!play ? 850 : lerp(lerp(5200, 17000, clamp(h * 1.5, 0, 1)), 520, slow ** .6), now, slow > .1 ? .06 : .25);
     if (this.retry && (this.retry -= dt) <= 0) { this.retry = 0; this.go(this.pickNext()); }
     if (!C) return; for (const q of [C, ...this.old]) q.s.playbackRate.setTargetAtTime(rate, now, .09); const e = now - (this.t0 ?? now); this.t0 = now; C.pos += Math.min(e, .5) * rate; const left = C.len - C.pos; if (left < 24 && this.nxt === null) { this.nxt = this.pickNext(); this.ready(this.nxt).catch(() => {}); } if (left < 3.2 && !C.done) { C.done = true; this.go(this.nxt ?? this.pickNext(), 0, 3); }
   }

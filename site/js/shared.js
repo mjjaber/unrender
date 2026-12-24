@@ -8,7 +8,7 @@ export const U = {
   uTime: { value: 0 }, uWT: { value: 0 },
   uCam: { value: new T.Vector3() },           // camera, world space
   uCamT: { value: new T.Vector3() },          // camera, wrapped into the tile (keeps precision far out)
-  uGold: { value: 0 },
+  uTint: { value: new T.Vector3(.56, .9, 1) }, // the light of the weapon in his hand
   uSun: { value: new T.Vector3(0.10, 0.235, -1).normalize() },
   uZen: { value: new T.Vector3() }, uHaz: { value: new T.Vector3() }, uGlo: { value: new T.Vector3() }, uSunC: { value: new T.Vector3() }, // the sky of the moment, see mood.js
   uAlarm: { value: 0 }, uRainK: { value: 0 }, uEco: { value: 0 }, // 1 = the red sky of a fight; how hard it rains

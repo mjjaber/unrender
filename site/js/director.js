@@ -49,11 +49,11 @@ export class Director {
 
   // ---------- hunters ----------
   arrive() {
-    const P = G.player, id = this.R.boss, big = id === 'warden', b = this.boss = this.foes[id], q = spotNear(big ? 11 : 9, big ? 20 : 15, { arc: .7, tol: 12, pad: big ? 1.3 : .8 }) || spotNear(6, 22, { arc: 3, tol: 40, up: 5 }) || [P.p.x, floorAt(P.p.x, P.p.z, P.p.y), P.p.z - 9]; b.arrive(...q); G.snd.bossIn(); G.snd.boss(this.R.music);
+    const P = G.player, id = this.R.boss, big = id === 'warden', b = this.boss = this.foes[id], q = spotNear(big ? 11 : 9, big ? 20 : 15, { arc: .7, tol: 12, pad: big ? 1.3 : .8 }) || spotNear(6, 22, { arc: 3, tol: 40, up: 5 }) || [P.p.x, floorAt(P.p.x, P.p.z, P.p.y), P.p.z - 9]; b.arrive(...q); G.snd.bossIn(); G.snd.boss(this.R.music); G.onArrive?.(id, b);
   }
   bossDown(e) {
     this.boss = null; const c = e.center, R = this.R, i = this.round; U.uBreaks.value[i].set(c.x, c.y - (e.b?.hy || 1), c.z, 1); this.crack = { i, t: 0 }; G.fx.ring(c.clone(), UP, 40, ICE, 1.3); G.fx.burst(c, 150, 26, ICE, { life: 2, s0: .06, s1: .34, g: 3 }); G.fx.light(c, 11, .7); G.shake = 1.2; G.hitstop = .12; G.slowT = 1.3; G.player.hp = G.maxHp(); G.player.addFocus(100); wipeBullets();
-    for (const q of this.foes.all) if (q.alive && q !== e) q.hurt(99, q.center.clone().sub(c).setY(.3).normalize(), 'crack'); [[0, 1], [2, 3], [4]][i].forEach(k => { this.anchors[k].state = 'done'; this.anchors[k].t = 0; }); this.beat = R.beat; this.gift = GIFT[i]; this.round++; this.set('clear'); G.save();
+    for (const q of this.foes.all) if (q.alive && q !== e) q.hurt(99, q.center.clone().sub(c).setY(.3).normalize(), 'crack'); [[0, 1], [2, 3], [4]][i].forEach(k => { this.anchors[k].state = 'done'; this.anchors[k].t = 0; }); this.beat = R.beat; this.gift = GIFT[i]; this.round++; this.set('clear'); G.save(); G.onBeat?.(R.boss);
   }
   giant() { this.set('giant'); this.foes.clear(); this.boss = null; }
   giantDown() { this.wins++; this.round = 0; this.set('end'); G.save(); G.onWin(); }
@@ -67,7 +67,7 @@ export class Director {
     else if (this.stage === 'hunt') { heat = .9; if (this.t > .9 && !P.dead) this.tell(this.R.hunt, "You can't outrun this one"); if (this.t > 1.5 && !P.dead) { this.arrive(); this.set('boss'); } }
     else if (this.stage === 'boss') { heat = 1; if (!this.boss?.alive && this.boss?.st === 'off') this.arrive(); }
     else if (this.stage === 'clear') { heat = .5; if (this.t > .7) this.tell(this.beat, this.gift); if (this.t > 5) { if (this.round >= 3) this.giant(); else this.set('bots'); } }
-    else if (this.stage === 'giant') { heat = .8; if (this.t > .3 && !P.dead) { this.tell('Ashmaw has found you', G.inp?.thumbs ? 'Get on a roof. Defense stops his fire.' : 'Get on a roof. He follows wherever you go.'); if (this.t > 1.2 && !P.dead && !G.sun.on) { if (G.cars?.ride && P.speed > 60) return; G.sun.start(true); } } }
+    else if (this.stage === 'giant') { heat = .8; if (this.t > .3 && !P.dead) { this.tell('Ashmaw has found you', G.inp?.thumbs ? 'Get on a roof. Defense stops his fire.' : 'Get on a roof. He follows wherever you go.'); if (this.t > 1.2 && !P.dead && !G.sun.on) { if (G.cars?.ride && P.speed > 60) return; G.sun.start(true); G.onGiant?.(); } } }
     else if (this.stage === 'end') { const n = this.bots(dt, { kinds: ['gun', 'blade', 'stalk', 'crawl', 'guard'], sky: 'drone' }, 3, 3, true); heat = n ? .62 : clamp(P.speed / 60, .12, .45); }
     G.snd.heat = lerp(G.snd.heat, heat, 1 - Math.exp(-1.2 * dt));
   }

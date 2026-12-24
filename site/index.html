@@ -39,9 +39,9 @@ kbd{font:600 .92em/1 Archivo,Arial,sans-serif;color:var(--ink);border:1px solid 
 #pause,#end{background:#0b1716d9;justify-content:center}
 .in{width:min(440px,100%)}
 /* the title: solid on the left, only its wireframe on the right */
-h1{position:relative;margin:0 0 10px -3px;font-size:clamp(46px,calc(8.4*var(--vw)),112px);line-height:.88;font-weight:900;font-stretch:125%;letter-spacing:-.035em;width:max-content;max-width:none}
-h1 span{display:block;clip-path:polygon(0 0,58% 0,50% 100%,0 100%)}
-h1::after{content:attr(data-t);position:absolute;inset:0;color:transparent;-webkit-text-stroke:1.5px var(--ice);clip-path:polygon(60% 0,100% 0,100% 100%,52% 100%)}
+h1,.logo{position:relative;margin:0 0 10px -3px;font-size:clamp(46px,calc(8.4*var(--vw)),112px);line-height:.88;font-weight:900;font-stretch:125%;letter-spacing:-.035em;width:max-content;max-width:none}
+h1 span,.logo span{display:block;clip-path:polygon(0 0,58% 0,50% 100%,0 100%)}
+h1::after,.logo::after{content:attr(data-t);position:absolute;inset:0;color:transparent;-webkit-text-stroke:1.5px var(--ice);clip-path:polygon(60% 0,100% 0,100% 100%,52% 100%)}
 h2{margin:0 0 14px;font-size:clamp(32px,calc(5*var(--vw)),52px);line-height:1.02;font-weight:850;font-stretch:115%;letter-spacing:-.02em}
 p{margin:0 0 18px;max-width:40ch;color:var(--dim)}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
@@ -57,7 +57,7 @@ button:focus-visible,input:focus-visible,.gp :is(button,input):focus{outline:2px
 .keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:0;font-size:14.5px;align-items:center}
 .keys dt{text-align:left}.keys dd{margin:0;color:#e2ebe7}
 .touch .keys{display:none}
-.opts{display:grid;gap:14px;margin-top:22px;font-size:15px}
+.opts{display:grid;gap:14px;margin-top:22px;font-size:15px}.sl{display:grid;gap:10px;align-content:start}
 #skip{min-height:44px;margin-left:12px;padding:0 14px;border:0;border-radius:2px;background:#ffffff12;color:var(--ink);font-size:15px}
 .seg{display:flex;gap:4px;flex-wrap:wrap}
 .seg button{min-height:44px;padding:0 14px;border:0;border-radius:2px;background:#ffffff12;color:var(--dim);font-size:15px}
@@ -84,6 +84,14 @@ input[type=range]{width:100%;accent-color:var(--go);height:32px}
 #goal.pop{animation:pop .4s}@keyframes pop{30%{transform:scale(1.18);color:var(--go)}}#goal{transform-origin:0 50%}
 #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:15%;max-width:min(520px,calc(90*var(--vw)));text-align:center;font-size:17px;background:#0b1716b3;padding:9px 16px;border-radius:3px;opacity:0;transition:opacity .25s}
 #toast.on,#hint.on{opacity:1}
+#radio{position:absolute;left:50%;transform:translateX(-50%);bottom:15%;width:max-content;max-width:min(560px,calc(90*var(--vw)));font-size:18px;line-height:1.35;background:#0b1716cc;padding:9px 16px;border-radius:3px;opacity:0;transition:opacity .25s}#radio.on{opacity:1}#radio b,#sub b{color:var(--ice);font-weight:800;margin-right:.55em}
+#scene{position:fixed;inset:0;z-index:3;pointer-events:none;text-shadow:0 1px 10px #000e;--bar:7.5%}#scene[hidden],#scene [hidden]{display:none}
+#scene::before,#scene::after{content:"";position:absolute;left:0;right:0;height:var(--bar);background:#000;animation:bar .5s both}#scene::before{top:0;transform-origin:0 0}#scene::after{bottom:0;transform-origin:0 100%}@keyframes bar{from{transform:scaleY(0)}}
+#sub{position:absolute;left:0;right:0;bottom:calc(var(--bar) + 16px);text-align:center;font-size:clamp(18px,calc(2.2*var(--vw)),28px);line-height:1.3;font-weight:600;padding:0 14%}
+#card{position:absolute;left:max(28px,calc(5*var(--vw)),var(--il));bottom:calc(var(--bar) + 22px);animation:rise .6s .1s both}#card b{display:block;font-size:clamp(40px,calc(7.4*var(--vw)),100px);line-height:.95;font-weight:900;font-stretch:125%;letter-spacing:-.03em}#card span{font-size:clamp(17px,calc(2*var(--vw)),25px);font-weight:700;color:var(--go)}
+#film{position:absolute;right:max(20px,calc(4*var(--vw)),var(--ir));top:max(14px,var(--it));min-height:44px;padding:0 14px;border:1px solid #ffffff30;border-radius:3px;background:#0b171666;font-size:14.5px;font-weight:650}#film[hidden]{display:none}
+#cutb{position:absolute;right:max(18px,var(--ir));bottom:calc(var(--bar) + 12px);pointer-events:auto;min-height:46px;min-width:76px;padding:0 16px;font-size:15px;background:#0b171699;border:1px solid #ffffff38;color:var(--ink)}#cutb kbd:empty{display:none}
+#boot{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:#000}#boot .logo{margin:0;font-size:clamp(46px,calc(9.5*var(--vw)),130px);animation:rise .35s both}#boot .logo::after{animation:fadein .5s .55s both}#boot i{display:block;width:min(300px,calc(40*var(--vw)));height:3px;background:var(--ice);transform-origin:0 0;animation:fillup 1.7s .15s cubic-bezier(.6,0,.2,1) both}@keyframes fadein{from{opacity:0}}@keyframes fillup{from{transform:scaleX(0)}}
 #take{position:absolute;left:50%;transform:translateX(-50%);top:58%;font-size:18px;font-weight:750;white-space:nowrap;background:#0b1716b3;padding:9px 16px;border-radius:3px}
 #ctl{position:absolute;right:max(26px,var(--ir));bottom:calc(max(24px,var(--ib)) + 38px);display:grid;gap:5px;justify-items:end;font-size:14px;font-weight:650}#ctl[hidden]{display:none}.touch #ctl{display:none}
 .veh #move{bottom:auto;top:27%}.veh #hint{bottom:calc(max(26px,var(--ib)) + 64px)}
@@ -143,8 +151,9 @@ body:not(.playing) #touch,body:not(.playing) #hud{visibility:hidden}
 .thumbs,#turn{display:none}.touch .thumbs{display:block}
 .touch #goal{top:max(10px,var(--it));font-size:14px}.touch #combo{top:12px;right:calc(max(10px,var(--ir)) + 58px);font-size:12px}.touch #combo b{font-size:34px}
 .touch #take{pointer-events:auto;display:flex;align-items:center;gap:9px;top:auto;bottom:max(16px,var(--ib));min-height:50px;padding:0 20px;font-size:16px;background:var(--go);color:#1b1410;text-shadow:none;border-radius:3px}.touch #take svg{width:26px}
+.touch #radio{bottom:max(16px,var(--ib));font-size:14.5px;line-height:1.3;padding:8px 13px;max-width:min(340px,calc(calc(100*var(--vw)) - 470px))}
 .touch #hint,.touch.veh #hint{bottom:max(16px,var(--ib));font-size:14.5px;line-height:1.3;padding:8px 13px;width:max-content;max-width:min(340px,calc(calc(100*var(--vw)) - 470px))}.touch #hint{transition:none}
-.touch:has(#take:not([hidden])) #hint{bottom:calc(max(16px,var(--ib)) + 62px)}
+.touch:has(#take:not([hidden])) #radio,.touch:has(#take:not([hidden])) #hint{bottom:calc(max(16px,var(--ib)) + 62px)}
 .touch .mark{font-size:12.5px}.touch #move{font-size:22px;bottom:auto;top:32%}.touch #boss{left:55%;width:calc(31*var(--vw));font-size:13.5px;top:max(8px,var(--it))}.touch #boss div{margin-top:3px;height:6px}
 .touch .bars{bottom:auto;top:max(34px,calc(var(--it) + 24px));width:150px;gap:4px}.touch .bars div{height:7px}.touch .bars .f{height:4px}.touch .bars #sp{display:none}.playing.gp{cursor:none}
 dd{text-shadow:0 0 3px #0b1716,0 1px 8px #0b1716}
@@ -163,6 +172,23 @@ dd{text-shadow:0 0 3px #0b1716,0 1px 8px #0b1716}
 #fs li svg{display:block;width:38px;margin-bottom:10px;fill:none;stroke:var(--go);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 :where(.short) #fs li{padding:10px 12px;font-size:13.5px}:where(.short) #fs li b{font-size:15.5px}:where(.short) #fs li svg{width:30px;margin-bottom:6px}:where(.short) #fs ol,:where(.short) #fs p{margin-bottom:12px}:where(.short) #fs h2{font-size:28px}
 #fsapp{color:var(--go);font-weight:650}
+/* the levels of the Skywalls, and what a level was like */
+#levels,#won{background:#0b1716e6}#levels .in{width:min(1060px,100%)}#won .in{width:min(560px,100%)}
+.lvtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.lvtop h2{margin:0}
+#lvback{min-height:46px;padding:0 22px;border:0;border-radius:2px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff40;font-weight:700}
+#lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#lv button{display:grid;grid-template-rows:auto 1fr auto;gap:5px;text-align:left;padding:15px 14px 12px;border:0;border-top:3px solid var(--c);border-radius:2px;background:#ffffff12;min-height:138px}
+#lv button:hover{background:#ffffff22}#lv b{font-size:18px;font-weight:800;font-stretch:112%;line-height:1.1;color:var(--c)}#lv span{font-size:14px;line-height:1.32;color:#dbe5e0}#lv i{font-style:normal;font-size:13px;font-weight:700;color:var(--dim)}
+i.gold,.medal.gold{color:#ffd36b!important}i.silver,.medal.silver{color:#dfe9f2!important}i.bronze,.medal.bronze{color:#e0a070!important}
+.medal{font-size:22px;font-weight:800;margin:-6px 0 14px;color:var(--ice)}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 20px;margin:0 0 16px;font-size:17px}.stats dt{color:var(--dim)}.stats dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+:where(.thin) #lv{grid-template-columns:repeat(2,minmax(0,1fr))}:where(.short) #lv{gap:7px}:where(.short) #lv button{min-height:0;height:calc(50*var(--vh) - 47px);min-height:112px;padding:9px 11px 8px;gap:2px}:where(.short) #lv b{font-size:15.5px}:where(.short) #lv span{font-size:12.5px;line-height:1.26}:where(.short) #lv i{font-size:12px}:where(.short) .lvtop{margin-bottom:8px}:where(.short) .lvtop h2,:where(.short) #won h2{font-size:26px;margin-bottom:4px}:where(.short) #lvback{min-height:44px}
+:where(.short) .medal{font-size:18px;margin:0 0 8px}:where(.short) .stats{font-size:15px;gap:2px 20px;margin-bottom:9px}:where(.short) #won p{margin-bottom:10px;font-size:14px;max-width:none}:where(.short) #won .go button{padding:0 16px;font-size:15.5px;min-height:46px}
+/* the weapon in hand */
+#arm{position:absolute;left:max(24px,var(--il));bottom:calc(max(26px,var(--ib)) + 62px);font-size:15px;font-weight:700}
+.touch #arm{pointer-events:auto;touch-action:none;bottom:auto;left:calc(max(24px,var(--il)) + 162px);top:max(26px,calc(var(--it) + 16px));display:flex;align-items:center;gap:6px;min-height:44px;max-width:150px;padding:0 12px 0 9px;font-size:12.5px;line-height:1.1;background:#0b171673;border:1.5px solid #ffffff40;border-radius:4px}.touch #arm svg{width:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.touch #arm[hidden]{display:none}
+.mark.arm i{border-color:#fff;background:#ffffff40;border-radius:2px}
+#arms button{min-width:44px}#arms button:not(:disabled){box-shadow:inset 0 -3px 0 var(--c);color:var(--ink)}#arms button[aria-pressed=true]{color:#1b1410}#arms button:disabled{opacity:.4;cursor:default}
 </style>
 <script>
 // How big the game is, and whether it has to lie on its side: a phone held upright, or one with its rotation locked.
@@ -171,7 +197,7 @@ dd{text-shadow:0 0 3px #0b1716,0 1px 8px #0b1716}
   window.view = { w: innerWidth, h: innerHeight, turned: 0, at: (x, y) => { const v = window.view; return v.turned > 0 ? [y, v.h - x] : v.turned < 0 ? [v.w - y, x] : [x, y]; } };
   window.fit = () => {
     const v = window.view, x = innerWidth, y = innerHeight, a = screen.orientation?.angle ?? window.orientation ?? 0; if (x > y && a % 180) side = a === 270 || a === -90 ? -1 : 1; // turned back the way it was last held
-    v.turned = phone && x < y && x <= 700 ? side : 0; v.w = v.turned ? y : x; v.h = v.turned ? x : y; const c = R.classList, on = (n, k) => c.toggle(n, !!k); on('turned', v.turned); on('back', v.turned < 0); on('slim', v.w <= 640); on('thin', v.w <= 700); on('short', v.h <= 480); on('low', v.h <= 640);
+    v.turned = phone && x < y && x <= 700 ? side : 0; v.w = v.turned ? y : x; v.h = v.turned ? x : y; const c = R.classList, on = (n, k) => c.toggle(n, !!k); on('turned', v.turned); on('back', v.turned < 0); on('slim', v.w <= 640); on('thin', v.w <= 700); on('short', v.h <= 480); on('low', v.h <= 800);
     if (phone) for (const [k, n] of [['--w', v.w], ['--h', v.h], ['--vw', v.w / 100], ['--vh', v.h / 100]]) R.style.setProperty(k, n + 'px'); return v;
   };
   fit(); addEventListener('resize', fit); addEventListener('orientationchange', fit);
@@ -199,6 +225,15 @@ dd{text-shadow:0 0 3px #0b1716,0 1px 8px #0b1716}
   <div id="lock" hidden><i></i></div>
   <div id="ctl" hidden></div>
   <div id="spd"></div>
+  <div id="arm" hidden></div>
+  <div id="radio" role="status"><b>Juno</b><span></span></div>
+</div>
+
+<div id="scene" hidden>
+  <div id="boot" hidden><div class="logo" data-t="UNRENDER"><span>UNRENDER</span></div><i></i></div>
+  <div id="card" hidden><b></b><span></span></div>
+  <div id="sub" role="status" hidden><b></b><span></span></div>
+  <button id="cutb">Skip <kbd></kbd></button>
 </div>
 
 <div id="touch" hidden>
@@ -214,9 +249,9 @@ dd{text-shadow:0 0 3px #0b1716,0 1px 8px #0b1716}
 </div>
 
 
-<section id="menu" class="panel"><div class="in">
+<section id="menu" class="panel"><button id="film" hidden>Watch the intro</button><div class="in">
   <h1 data-t="UNRENDER"><span>UNRENDER</span></h1>
-  <p>Fight the bots, and a hunter comes for you. Beat all three hunters, and Ashmaw wakes up. Or run the Skywalls, wall to wall, to the crown of the city.</p>
+  <p>Fight the bots, and a hunter comes for you. Beat all three hunters, and Ashmaw wakes up. Or run the Skywalls: eight levels of walls in the sky.</p>
   <div class="load"><i id="bar"></i></div>
   <div class="seg diff" role="group" aria-label="Difficulty"><button data-d="story">Story</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div>
   <div class="go"><button id="play" disabled>Loading</button><button id="climb" class="alt" disabled>Skywalls</button><button id="sun" class="alt" disabled>Fight Ashmaw</button><button id="full" class="alt fsb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div>
@@ -228,7 +263,7 @@ dd{text-shadow:0 0 3px #0b1716,0 1px 8px #0b1716}
     <dt data-k="move"><kbd>W A S D</kbd> <kbd>Mouse</kbd></dt><dd>Move and look</dd>
     <dt data-k="speed"><kbd>Shift</kbd></dt><dd>Super speed, also up walls</dd>
     <dt data-k="jump"><kbd>Space</kbd></dt><dd>Jump, flip, leap off a wall</dd>
-    <dt data-k="fly"><kbd>F</kbd></dt><dd>Fly. Next to a car: take it</dd>
+    <dt data-k="fly"><kbd>F</kbd></dt><dd>Fly. Next to a car or weapon: take it</dd>
     <dt data-k="slash"><kbd>Left mouse</kbd></dt><dd>Katana. In a car: rockets</dd>
     <dt data-k="guard"><kbd>Right mouse</kbd></dt><dd>Reflect bullets, best when timed</dd>
     <dt data-k="focus"><kbd>Q</kbd></dt><dd>Slow time</dd>
@@ -236,23 +271,40 @@ dd{text-shadow:0 0 3px #0b1716,0 1px 8px #0b1716}
     <dt data-k="slam"><kbd>C</kbd></dt><dd>Slam down from the air</dd>
     <dt data-k="special"><kbd>R</kbd></dt><dd>Special move</dd>
     <dt data-k="show"><kbd>G</kbd></dt><dd>Show off</dd>
+    <dt data-k="swap"><kbd>X</kbd></dt><dd>Change weapon</dd>
   </dl>
 </div></section>
 
 <section id="pause" class="panel" hidden><div class="in">
   <h2>Paused</h2>
-  <div class="go"><button id="resume">Resume</button><button id="climb2" class="alt">Skywalls</button><button id="sun2" class="alt">Fight Ashmaw</button><button id="restart" class="alt">Start over</button><button id="full2" class="alt fsb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div>
+  <div class="go"><button id="resume">Resume</button><button id="retry" class="alt" hidden>Try again</button><button id="climb2" class="alt">Skywalls</button><button id="sun2" class="alt">Fight Ashmaw</button><button id="restart" class="alt">Start over</button><button id="full2" class="alt fsb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div>
   <div class="opts">
+    <div id="armsb">Weapons found: <b id="armsn"></b><div class="seg" id="arms" style="margin-top:6px"></div></div>
+    <div class="sl">
+      <label>Look speed<input id="sens" type="range" min=".3" max="2.5" step=".05" value="1"></label>
+      <label>Volume<input id="vol" type="range" min="0" max="1" step=".05" value=".8"></label>
+      <label>Music<input id="mvol" type="range" min="0" max="1" step=".05" value=".8"></label>
+      <div class="song">Playing: <b id="song"></b><button id="skip">Next track</button></div>
+    </div>
     <div>Graphics<div class="seg" style="margin-top:6px"><button data-q="auto">Auto</button><button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high">High</button><button id="fpsb" aria-pressed="false">Show frame rate</button></div></div>
     <div>Difficulty<div class="seg" style="margin-top:6px"><button data-d="story">Story</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div></div>
     <div id="sunb" hidden></div><div id="climbb" hidden></div>
     <div id="pw" hidden>Your powers<ul id="powers"></ul></div>
-    <label>Look speed<input id="sens" type="range" min=".3" max="2.5" step=".05" value="1"></label>
-    <label>Volume<input id="vol" type="range" min="0" max="1" step=".05" value=".8"></label>
-    <label>Music<input id="mvol" type="range" min="0" max="1" step=".05" value=".8"></label>
-    <div class="song">Playing: <b id="song"></b><button id="skip">Next track</button></div>
   </div>
   <p class="cred">Character rig and animations: Quaternius, Universal Animation Library (CC0). Rendering: three.js (MIT). Everything else is generated by the game's own code.</p>
+</div></section>
+
+<section id="levels" class="panel" hidden><div class="in">
+  <div class="lvtop"><h2>Skywalls</h2><button id="lvback">Back</button></div>
+  <div id="lv"></div>
+</div></section>
+
+<section id="won" class="panel" hidden><div class="in">
+  <h2 id="wonh"></h2>
+  <p id="wonm" class="medal"></p>
+  <dl id="wonl" class="stats"></dl>
+  <p id="wonp"></p>
+  <div class="go"><button id="next"></button><button id="again2" class="alt">Again</button><button id="wonall" class="alt">All levels</button><button id="stay" class="alt"></button></div>
 </div></section>
 
 <section id="fs" class="panel" hidden><div class="in">

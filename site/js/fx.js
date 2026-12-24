@@ -5,6 +5,8 @@ import { floorAt } from './world.js';
 const V3 = T.Vector3, ADD = { transparent: true, depthWrite: false, blending: T.AdditiveBlending };
 // Red belongs to enemies. The hero leaves warm petals and cold light.
 export const ICE = [.56, .9, 1], RED = [1, .10, .05], HOT = [1, .75, .55], PETAL = [1, .50, .40];
+/** The hero's own two colours. They follow the weapon he carries. */
+export const TINT = [...ICE], TINT2 = [...PETAL];
 
 /** Many little boxes in one draw call, each stretched along its own direction. */
 export class Cubes {
@@ -74,11 +76,12 @@ export class FX {
   setupGhosts(rig) {
     for (let i = 0; i < 5; i++) {
       const sk = new T.Skeleton(rig.skel.bones, rig.skel.boneInverses); sk.computeBoneTexture(); sk.update = () => {};
-      const mat = new T.ShaderMaterial({ ...ADD, uniforms: { ...U, uA: { value: 0 }, uC: { value: new V3(...RED) } }, vertexShader: `#include <common>\n#include <skinning_pars_vertex>\nvarying float vF; varying vec3 vW; ${GLSL} void main(){ vec3 transformed=position, objectNormal=normal; #include <skinbase_vertex>\n#include <skinnormal_vertex>\n#include <skinning_vertex>\n vW=transformed; vF=1.-abs(dot(normalize(objectNormal),normalize(uCam-transformed))); gl_Position=projectionMatrix*viewMatrix*vec4(transformed,1.); }`.replace('; #include', ';\n#include'), fragmentShader: `varying float vF; varying vec3 vW; uniform float uA; uniform vec3 uC; ${GLSL} void main(){ gl_FragColor=vec4(uC*(pow(vF,1.6)*1.1+.05)*uA*smoothstep(2.2,6.,distance(uCam,vW))*(.7+.3*step(.5,fract(vW.y*14.))),1.); }` });
+      const mat = new T.ShaderMaterial({ ...ADD, uniforms: { ...U, uA: { value: 0 }, uO: { value: new V3() }, uC: { value: new V3(...RED) } }, vertexShader: `#include <common>\n#include <skinning_pars_vertex>\nvarying float vF; varying vec3 vW; uniform vec3 uO; ${GLSL} void main(){ vec3 transformed=position, objectNormal=normal; #include <skinbase_vertex>\n#include <skinnormal_vertex>\n#include <skinning_vertex>\n transformed+=uO; vW=transformed; vF=1.-abs(dot(normalize(objectNormal),normalize(uCam-transformed))); gl_Position=projectionMatrix*viewMatrix*vec4(transformed,1.); }`.replace('; #include', ';\n#include'), fragmentShader: `varying float vF; varying vec3 vW; uniform float uA; uniform vec3 uC; ${GLSL} void main(){ gl_FragColor=vec4(uC*(pow(vF,1.6)*1.1+.05)*uA*smoothstep(2.2,6.,distance(uCam,vW))*(.7+.3*step(.5,fract(vW.y*14.))),1.); }` });
       const m = new T.SkinnedMesh(rig.body.geometry, mat); m.bindMode = 'detached'; m.bind(sk, rig.body.bindMatrix); m.bindMatrixInverse.identity(); m.matrixAutoUpdate = false; m.frustumCulled = false; m.visible = false; m.renderOrder = 6; m.t = 9; this.scene.add(m); this.ghosts.push(m);
     } this.gi = 0; this.rig = rig;
   }
-  ghost(c, life = .45) { const g = this.ghosts[this.gi++ % this.ghosts.length], s = this.rig.skel; s.update(); g.skeleton.boneMatrices.set(s.boneMatrices); g.skeleton.boneTexture.needsUpdate = true; g.t = 0; g.life = life; g.visible = true; g.material.uniforms.uC.value.set(...c); }
+  /** off: beside him instead of where he is. */
+  ghost(c, life = .45, off) { const g = this.ghosts[this.gi++ % this.ghosts.length], s = this.rig.skel; s.update(); g.skeleton.boneMatrices.set(s.boneMatrices); g.skeleton.boneTexture.needsUpdate = true; g.t = 0; g.life = life; g.visible = true; g.material.uniforms.uC.value.set(...c); off ? g.material.uniforms.uO.value.copy(off) : g.material.uniforms.uO.value.set(0, 0, 0); }
   part(p, vx, vy, vz, size, life, c, o = {}) { if (this.parts.length > 760) this.parts.shift(); this.parts.push({ x: p.x, y: p.y, z: p.z, vx, vy, vz, s: size, t: 0, life, c, g: o.g ?? 16, drag: o.drag ?? 1.2, st: o.st ?? 1, k: o.k ?? 1.6, floor: o.floor }); }
   burst(p, n, speed, c, o = {}) { n = Math.ceil(n * (G.q?.fx ?? 1)); for (let i = 0; i < n; i++) { const a = rand(6.283), u = rand(-1, 1), s = Math.sqrt(1 - u * u), v = speed * rand(.25, 1); this.part(p, Math.cos(a) * s * v + (o.vx || 0), u * v + (o.up ?? 2) + (o.vy || 0), Math.sin(a) * s * v + (o.vz || 0), rand(o.s0 ?? .03, o.s1 ?? .10), rand(.35, 1) * (o.life ?? .8), Math.random() < (o.mix ?? .3) ? HOT : c, o); } }
   sparks(p, dir, n, c = HOT) { n = Math.ceil(n * (G.q?.fx ?? 1)); for (let i = 0; i < n; i++) { const v = rand(6, 22); this.part(p, dir.x * v + rand(-7, 7), dir.y * v + rand(-5, 9), dir.z * v + rand(-7, 7), rand(.012, .026), rand(.15, .45), c, { st: rand(6, 16), g: 20, k: 2.6 }); } }
@@ -92,7 +95,7 @@ export class FX {
     const C = this.cubes; C.begin();
     const ps = this.parts; let j = 0;
     for (let i = 0; i < ps.length; i++) { const p = ps[i]; p.t += dt; if (p.t >= p.life) continue; const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d - p.g * dt; p.vz *= d; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < .03) { p.y = .03; p.vy *= -.35; } const k = 1 - p.t / p.life; C.put(p.x, p.y, p.z, p.s * (.35 + .65 * k), p.vx, p.vy, p.vz, p.st, p.c, p.k * k); ps[j++] = p; } ps.length = j;
-    G.extras?.draw(C); G.climb?.draw(C); G.player?.arts?.draw(C); G.drawBullets?.(C); C.end();
+    G.extras?.draw(C); G.arms?.draw(C); G.climb?.draw(C); G.player?.arts?.draw(C); G.drawBullets?.(C); C.end();
     this.blade.update(pdt); for (const s of this.streaks) s.update(dt);
     const step = (l, f, d) => { for (const m of l) if (m.visible) { m.t += d; const k = m.t / m.life; if (k >= 1) m.visible = false; else { m.material.uniforms.uK.value = k; f(m, k); } } };
     step(this.arcs, (m, k) => {}, pdt); step(this.rings, (m, k) => m.scale.setScalar(m.r * (1 - (1 - k) ** 3) + .01), dt); step(this.flash, (m, k) => { m.quaternion.copy(cam.quaternion); m.rotateZ(m.roll); m.scale.setScalar(m.r * (.6 + .6 * k)); }, pdt);

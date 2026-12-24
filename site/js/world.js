@@ -159,7 +159,7 @@ const over = (b, p, hx, hy) => Math.abs(wrapD(p.x - b.x)) < b.hx + hx && Math.ab
 /** Moves a box-shaped body {p (centre), v, hx, hy, step} and slides it along walls. Fills body.hit. */
 export function moveBody(B, dt) {
   const { p, v } = B, h = B.hit || (B.hit = { x: 0, z: 0, y: 0, wall: null, floor: null, stepped: 0 });
-  h.x = h.y = h.z = 0; h.wall = h.floor = null; h.stepped = 0;
+  h.x = h.y = h.z = 0; h.wall = h.floor = h.wx = h.wz = null; h.stepped = 0;
   const dist = Math.max(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)) * dt, n = Math.max(1, Math.ceil(dist / .35)), s = dt / n;
   query(p.x, p.z, B.hx + dist + 2); if (B.ride) for (const m of movers) if (!m.off && Math.abs(wrapD(p.x - m.x)) < m.hx + dist + 2 && Math.abs(wrapD(p.z - m.z)) < m.hz + dist + 2 && Math.abs(p.y - m.y) < m.hy + dist + 3) near[nearN++] = m;
   for (let k = 0; k < n; k++) {
@@ -179,7 +179,7 @@ export function moveBody(B, dt) {
           }
           const d = wrapD(p[ax] - b[ax]), half = (ax === 'x' ? b.hx : b.hz) + B.hx + 1e-3, side = mv !== 0 ? -Math.sign(mv) : Math.sign(d) || 1;
           if (Math.abs(half - side * d) > 3 + Math.abs(mv)) { p[ax] += Math.sign(d) * half - d; } else p[ax] += side * half - d;
-          h[ax] = side; h.wall = b; v[ax] = 0;
+          h[ax] = side; h.wall = b; if (ax === 'x') h.wx = b; else h.wz = b; v[ax] = 0;
         }
       }
     }

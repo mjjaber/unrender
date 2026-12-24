@@ -30,9 +30,9 @@ void main(){
 }`;
 const CHAR_FS = /* glsl */`
 varying vec3 vN, vW, vB; varying float vJ; varying vec2 vT;
-uniform int uStyle; uniform vec3 uBase, uAccent; uniform float uGold, uHit, uDis, uWarn, uGlow, uHero;
+uniform int uStyle; uniform vec3 uBase, uAccent; uniform vec3 uTint; uniform float uHit, uDis, uWarn, uGlow, uHero;
 ${GLSL}
-const vec3 ICE = vec3(.56,.90,1.);
+#define ICE uTint // the light of his weapon
 void main(){
   vec3 n = normalize(vN); if(!gl_FrontFacing) n = -n;
   vec3 V = normalize(vW-uCam); float nv = max(dot(-V,n),0.);
@@ -54,7 +54,7 @@ void main(){
   } else if(uStyle == 3){                // glowing parts: visor, lights
     base = vec3(0.); em += uAccent*(1.6+uGlow*2.5);
   } else if(uStyle == 4){                // blade
-    base = vec3(.10); refl = 1.3; spec = 2.2; gloss = 90.; float ed = smoothstep(.55,1.,vT.x); em += mix(ICE,vec3(1.,.62,.20),uGold)*(ed*(.55+uGlow*2.6+uGold*.5)+uGlow*.35);
+    base = vec3(.10); refl = 1.3; spec = 2.2; gloss = 90.; float ed = smoothstep(.55,1.,vT.x); em += ICE*(ed*(.55+uGlow*2.6)+uGlow*.35);
   } else if(uStyle == 5){                // enemy: chalk mannequin with nothing where the face should be
     float grain = vnoise(vB.xy*60.+vB.z*40.); base = mix(uBase*(.80+.3*grain), vec3(.012), vJ); refl = .10; gloss = 18.; spec = .25;
     float crack = smoothstep(.030,.0,abs(vnoise(vB.xy*9.+vB.z*7.)-.5)); base *= 1.-.75*crack; em += uAccent*crack*(.10+.9*uWarn)*(1.-vJ);
@@ -118,6 +118,12 @@ export async function loadFighter(buf) {
   for (let i = 0; i < p.count; i++) bindPts.push({ x: p.getX(i), y: p.getY(i), z: p.getZ(i), i: [si.getX(i), si.getY(i), si.getZ(i), si.getW(i)], w: [sw.getX(i), sw.getY(i), sw.getZ(i), sw.getW(i)] });
 }
 
+/** More clips for the same skeleton, as plain numbers (see tools/prep_scenes.mjs). Only the story scenes need them. */
+export function addClips(data) {
+  const upper = /spine00[23]|neck|head|shoulder|arm|hand|f_|thumb/, bin = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
+  for (const [name, { d, T: tr }] of Object.entries(data)) { if (clips[name]) continue; const all = Object.entries(tr).map(([key, [t, v]]) => { const q = /quaternion$/.test(key), dot = key.lastIndexOf('.'); key = T.PropertyBinding.sanitizeNodeName(key.slice(0, dot)) + key.slice(dot); const times = Float32Array.from(new Uint16Array(bin(t)), x => x / 1000), vals = Float32Array.from(new Int16Array(bin(v)), x => x / (q ? 32767 : 10000)); return q ? new T.QuaternionKeyframeTrack(key, times, vals) : new T.VectorKeyframeTrack(key, times, vals); });
+    clips[name] = { dur: d, U: new T.AnimationClip(name + 'U', d, all.filter(t => upper.test(t.name))), L: new T.AnimationClip(name + 'L', d, all.filter(t => !upper.test(t.name) && !/^root/.test(t.name))) }; }
+}
 /** Radius of the convex outline of pts (2D) in direction a, so cloth bridges the gaps between muscles. */
 function outline(pts, cx, cy, n) {
   const M = 40, h = []; for (let k = 0; k < M; k++) { const a = k / M * 6.28319, c = Math.cos(a), s = Math.sin(a); let m = .001; for (const p of pts) m = Math.max(m, (p[0] - cx) * c + (p[1] - cy) * s); h.push(m); }
@@ -183,6 +189,15 @@ function hairGeometry() {
     strand(root, dir, .085 + r() * .085 + Math.max(0, -u.z) * .05, .013 + r() * .012);
   }
   for (let i = 0; i < 9; i++) { const x = (r() - .2) * .09; strand(new V3(x, 1.80 + r() * .02, .088), new V3(x * 2 + .35, .15 - r() * .5, .55).normalize(), .10 + r() * .07, .011); } // fringe over one eye
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('aT', new T.Float32BufferAttribute(aT, 2)); g.computeVertexNormals(); return finish(g);
+}
+/** The person's hair: short and untidy, all round the head. */
+function mopGeometry() {
+  const r = rng(21), pos = [], aT = [], C = new V3(0, 1.700, .006), R = new V3(.088, .112, .106); for (let i = 0; i < 420; i++) {
+    const th = r() * 6.283, ph = Math.acos(1 - r() * 1.42), u = new V3(Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)); if (u.z > .30 && u.y < .62 || u.y < .05 && u.z > -.15) continue;
+    const o = C.clone().add(u.clone().multiply(R)), down = new V3(u.x * .8 + (r() - .5) * .9, -.35 - r() * .5 + Math.max(0, u.y) * .75, u.z * .9 + (r() - .5) * .7 + Math.max(0, u.y) * .55).normalize(), len = .05 + r() * .045, w = .010 + r() * .008, side = new V3().crossVectors(down, u).normalize(), P = [];
+    for (let k = 0; k <= 3; k++) { const t = k / 3, c = o.clone().addScaledVector(down, len * t).addScaledVector(u, .016 * Math.sin(t * 2.4) + .004), q = w * (1 - t ** 2.2) + .0006; P.push([c.clone().addScaledVector(side, q), c.clone().addScaledVector(u, q * .5), c.clone().addScaledVector(side, -q), .15 + t * .85 * (.6 + r() * .4)]); }
+    for (let k = 0; k < 3; k++) for (const [a, b] of [[0, 1], [1, 2]]) { const A = P[k], D = P[k + 1], q = [A[a], D[a], A[b], A[b], D[a], D[b]], t = [A[3], D[3], A[3], A[3], D[3], D[3]]; q.forEach((v, n) => { pos.push(v.x, v.y, v.z); aT.push(0, t[n]); }); } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('aT', new T.Float32BufferAttribute(aT, 2)); g.computeVertexNormals(); return finish(g);
 }
 function bandGeometry(cy, rx, rz, cz, h, a0, a1, bulge = 0) { // curved strip around the head
@@ -284,10 +299,10 @@ export function buildHero(scene) {
   const rig = new Rig(charMat(0, { hero: true, share })); rig.glow = glow; rig.wind = wind;
   const coatMat = charMat(1, { hero: true, accent: [1, .34, .20], side: T.DoubleSide, share }); rig.wear(coatGeometry(), coatMat);
   rig.attach('head', new T.Mesh(hairGeometry(), charMat(2, { hero: true, side: T.DoubleSide, share: { uWind: wind } })));
-  rig.attach('head', new T.Mesh(bandGeometry(1.695, .101, .124, .012, .017, -.35, 1.25), charMat(3, { accent: [.56, .9, 1], side: T.DoubleSide, share })));
+  rig.attach('head', new T.Mesh(bandGeometry(1.695, .101, .124, .012, .017, -.35, 1.25), charMat(3, { side: T.DoubleSide, share: { ...share, uAccent: U.uTint } })));
   // shoulder plate, right side only
   const plate = merged([new T.BoxGeometry(.15, .035, .16).rotateZ(.12).translate(-.225, 1.505, -.005), new T.BoxGeometry(.11, .03, .14).rotateZ(.05).translate(-.31, 1.485, -.005)]);
-  rig.attach('upper_armR', new T.Mesh(plate, charMat(6, { hero: true, accent: [.56, .9, 1] })));
+  rig.attach('upper_armR', new T.Mesh(plate, charMat(6, { hero: true, share: { uAccent: U.uTint } })));
   // scabbard on the left hip
   const sc = merged([new T.BoxGeometry(.034, .048, .82), finish(new T.BoxGeometry(.036, .05, .02), [1, 0]).translate(0, 0, .36)]);
   rig.attach('hips', new T.Mesh(sc, charMat(6, { hero: true, accent: [1, .40, .24] })), new V3(.215, .99, -.14), new T.Quaternion().setFromEuler(new T.Euler(.42, .18, 0)));
@@ -295,4 +310,10 @@ export function buildHero(scene) {
   const hl = rig.bindPos('handL'); rig.swordL = rig.attach('handL', katana(glow), new V3(hl.x + .085, hl.y - .030, hl.z + .03)); rig.swordL.visible = false; // held here while the right hand is on a wall
   rig.tails = new Tails(scene, coatMat); scene.add(rig.root); return rig;
 }
-export { finish, merged, clips };
+/** The person on the sofa: the same body in a hoodie and jeans. mat(part) makes the material: 0 body, 1 hoodie, 2 hair. */
+export function buildPerson(mat) {
+  const rig = new Rig(mat(0)); rig.wear(coatGeometry(), mat(1)); rig.attach('head', new T.Mesh(mopGeometry(), mat(2)));
+  const hood = new T.TorusGeometry(.105, .046, 10, 24), p = hood.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), b = Math.max(0, y / .15); p.setXYZ(i, x * 1.12, y * 1.05 + b * .02, z * (1 + b * .9) - b * .02); } hood.rotateX(-Math.PI / 2 - .38); hood.translate(0, 1.512, -.045); hood.computeVertexNormals();
+  rig.attach('spine003', new T.Mesh(finish(hood.toNonIndexed(), [.5, 0]), mat(1))); return rig;
+}
+export { finish, merged, clips, CHAR_VS };

@@ -1,6 +1,6 @@
 # Third-party work
 
-**Character rig and animations:** Quaternius, Universal Animation Library, released under CC0 1.0 (public domain). Used in `site/assets/fighter.json`.
+**Character rig and animations:** Quaternius, Universal Animation Library, released under CC0 1.0 (public domain). Used in `site/assets/fighter.json` and `site/assets/scenes.json`.
 
 **Font:** Archivo, by Omnibus-Type, SIL Open Font License 1.1. Loaded from Google Fonts.
 

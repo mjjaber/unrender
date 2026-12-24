@@ -14,6 +14,6 @@ export class Mirror {
   }
   update() {
     const refl = G.world.mirror.visible;
-    for (const s of this.sets) { const o = s.own(), on = refl && o.on && o.y < 14; for (const m of s.list) { let vis = on; if (on) for (let p = m.src; p; p = p.parent) if (!p.visible) { vis = false; break; } m.visible = vis; if (vis && !m.skinned) m.matrixWorld.multiplyMatrices(FLIP, m.src.matrixWorld); } }
+    for (const s of this.sets) { const o = s.own(), on = refl && o.on && o.y < 14; for (const m of s.list) { let vis = on; if (on) for (let p = m.src; p; p = p.parent) if (!p.visible) { vis = false; break; } m.visible = vis; if (vis) m.geometry = m.src.geometry; if (vis && !m.skinned) m.matrixWorld.multiplyMatrices(FLIP, m.src.matrixWorld); } }
   }
 }

@@ -14,6 +14,8 @@ export class Mood {
   get sky() { return SKIES[this.k > .5 ? (this.i + 1) % SKIES.length : this.i]; }
   /** Turns to the next sky now instead of in a couple of minutes. */
   next() { if (this.t < HOLD) { this.t = HOLD; this.fast = 5; } return SKIES[(this.i + 1) % SKIES.length].n; }
+  /** Straight to one of the skies, for a scene or a level. */
+  jump(i) { this.i = i % SKIES.length; this.t = this.k = 0; this.fast = 1; }
   update(dt, danger, night = 0) { this.night = damp(this.night || 0, night, 1, dt);
     this.t += dt * (this.t > HOLD ? this.fast : 1); this.k = clamp((this.t - HOLD) / FADE, 0, 1); if (this.k >= 1) { this.i = (this.i + 1) % SKIES.length; this.t = this.k = 0; this.fast = 1; }
     this.alarm = damp(this.alarm, danger, danger > this.alarm ? 1.1 : .55, dt); this.write();
