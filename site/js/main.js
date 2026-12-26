@@ -178,7 +178,7 @@ document.addEventListener('fullscreenchange', fullUI); fullUI();
 inp.onPause = () => G.state === 'scene' ? story.skip() : G.state === 'pause' ? 0 : pause(); addEventListener('keydown', e => { if (e.code === 'Enter' && !e.repeat && G.state === 'scene') { e.preventDefault(); story.skip(); } }); addEventListener('blur', () => { if (!window.__test) pause(); });
 G.onKill = e => { G.stats.kills++; P.addFocus(12); const post = !!e.post; climb.killed(e); if (!post) dir.killed(e); arms.kill(e); if (G.has(5)) P.hp = Math.min(G.maxHp(), P.hp + 8); if (G.foes.filter(x => x.alive && x !== e).length === 0 && !e.boss) { G.slowT = Math.max(G.slowT, .5); P.mo.T.idle = .35; P.mo.next_ = IDLES.filter(I => /flick|twirl|shoulder/.test(I.n))[Math.floor(Math.random() * 3)]; } };
 G.onDeath = () => { respawnT = 2.4; G.toast('Signal lost. Reloading you.', 2.4); };
-G.onWin = () => { G.slowT = 2.4; wipeBullets(); for (const e of G.foes) if (e.alive) e.hurt(99, new T.Vector3(0, 1, 0), 'crack'); const s = sun.C; G.end = .001; snd.win(); U.uBreaks.value[5].set(s.x, 0, s.z, 1); endT = 8; story.radio('ashmaw', 2.2); };
+G.onWin = () => { G.slowT = 2.4; wipeBullets(); for (const e of G.foes) if (e.alive) e.hurt(99, new T.Vector3(0, 1, 0), 'crack'); G.end = .001; snd.win(); endT = 8; };
 /** Ashmaw is gone: the morning after, and then the numbers. */
 function finale() { story.hush(); if (story.quiet || !story.room) return ended(); story.ending(ended); }
 function ended() { hide(); post.u.uFade.value = 0; const t = Math.round(G.stats.time); $('endstats').replaceChildren(...[['Time', `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`], ['Enemies cut down', G.stats.kills], ['Bullets sent back', G.stats.reflected], ['Best combo', G.stats.best]].flatMap(([a, b]) => { const d = document.createElement('dt'), e = document.createElement('dd'); d.textContent = a; e.textContent = b; return [d, e]; })); G.state = 'pause'; document.body.classList.remove('playing'); inp.active = false; document.exitPointerLock?.(); $('end').hidden = false; $('free').focus(); }
@@ -194,6 +194,7 @@ $('vol').oninput = e => { snd.vol = +e.target.value; snd.mute(snd.vol === 0); st
 
 function step(rdt) { // one simulation step of real time
   G.rdt = rdt; if (inp.hit('mute')) snd.mute(!snd.muted);
+  G.pace = damp(G.pace ?? 1, (climb.on ? !climb.fight : P.st === 'wall' && P.box?.run) ? .75 : 1, 5, rdt); rdt *= G.pace; // the Skywalls run a quarter slower, with every jump still the same length
   if (G.hitstop > 0) { G.hitstop -= rdt; rdt *= .06; } G.slowT = Math.max(0, G.slowT - G.rdt); if (inp.thumbs && !G.end && !(sun.on && sun.st === 'dead')) G.slowT = 0; // on a phone only the button slows time
   const slow = P.slow || P.bonus > 0 || P.dead, want = P.slow ? .16 : P.bonus > 0 ? .22 : G.slowT > 0 ? .28 : P.dead ? .35 : 1; G.ts = damp(G.ts, want, want < G.ts ? 16 : 7, G.rdt); const pts = slow || G.slowT > 0 ? lerp(1, G.ts, P.slow || P.bonus > 0 ? .50 : 1) : lerp(1, G.ts, .5);
   const wdt = rdt * G.ts, pdt = rdt * pts; G.wtime += wdt; U.uWT.value = G.wtime; stepMovers(G.wtime); climb.move(wdt); P.update(pdt, inp); climb.update(pdt, sun.on || !!cars.ride || !!extras.run || dir.stage === 'boss'); updateBullets(wdt); foes.update(wdt); dir.update(wdt); sun.update(wdt); cars.update(wdt); ruin.update(wdt); extras.update(wdt, !dir.calm || sun.on || climb.busy); return [wdt, pdt];

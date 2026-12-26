@@ -9,8 +9,10 @@ import { Arts, RAILTRICKS, STANCES } from './arts.js';
 import { catchRail } from './wild.js';
 const V3 = T.Vector3, UP = new V3(0, 1, 0), HX = .38, HY = .92;
 const tmp = new V3(), t2 = new V3(), t3 = new V3(), mat = new T.Matrix4(), qA = new T.Quaternion(), qB = new T.Quaternion();
-export const TUNE = { run: 10, sprint: 40, wall: 13, wallSprint: 38, fly: 26, flySprint: 92, jump: 12, superJump: 25, gravity: 27, slow: .16, reach: 17 };
+export const TUNE = { run: 7.5, sprint: 30, wall: 9.75, wallSprint: 28.5, fly: 26, flySprint: 92, jump: 12, superJump: 25, gravity: 27, slow: .16, reach: 17 };
 
+/** In a level the whole run is slowed by a quarter instead (see step in main.js), so its jumps keep their length. */
+const LV = () => G.climb?.on && !G.climb.fight ? 4 / 3 : 1;
 export class Player {
   constructor(scene, fx, snd) {
     this.fx = fx; this.snd = snd; this.rig = buildHero(scene); fx.setupGhosts(this.rig); this.mo = new Motion(this.rig); this.arts = new Arts(this, scene); this.railBag = new Bag(RAILTRICKS); this.stanceBag = new Bag(STANCES); this.stance = 'board'; this.stanceR = [0, 0, 0]; this.scrape = new Ribbon(scene, [.30, .62, .80], .75, 1, 60, .5);
@@ -150,11 +152,11 @@ export class Player {
     this.thrown = Math.max(0, (this.thrown || 0) - dt); if (free) {
       const spdMul = this.guard && !fast ? .55 : A ? .35 : 1;
       if (this.st === 'ground') {
-        const s = (fast ? TUNE.sprint : TUNE.run) * spdMul, has = moving && this.landT <= .1 || (moving && this.rolling); const cur = Math.hypot(v.x, v.z), k = !has ? 9 : fast ? (cur < 12 ? 6 : 2.6) : cur > s + 2 ? 4 : 13;
+        const s = (fast ? TUNE.sprint : TUNE.run) * spdMul * LV(), has = moving && this.landT <= .1 || (moving && this.rolling); const cur = Math.hypot(v.x, v.z), k = !has ? 9 : fast ? (cur < 12 ? 6 : 2.6) : cur > s + 2 ? 4 : 13;
         v.x = damp(v.x, has ? this.wish.x * s : 0, k, dt); v.z = damp(v.z, has ? this.wish.z * s : 0, k, dt); v.y -= TUNE.gravity * dt;
       } else if (this.st === 'air' && (this.downW = G.climb?.field(this))) this.fallAlong(dt, this.downW);
       else if (this.st === 'air') {
-        this.air += dt; if (!this.slam) { const cur = Math.hypot(v.x, v.z), s = Math.max(fast ? TUNE.sprint : TUNE.run, Math.min(cur, this.turbo > 0 ? 80 : 60)); if (moving) { v.x = damp(v.x, this.wish.x * s, 2.4, dt); v.z = damp(v.z, this.wish.z * s, 2.4, dt); } else { v.x = damp(v.x, 0, .7, dt); v.z = damp(v.z, 0, .7, dt); } const L = this.fling; if (L) { if ((L.t -= dt) <= 0 || this.wish.dot(L.n) < -.4) this.fling = null; else { const q = 15 - v.dot(L.n), w = L.s - v.dot(L.f); if (q > 0) v.addScaledVector(L.n, q); if (w > 0 && this.wish.dot(L.f) > .3) v.addScaledVector(L.f, w); } } if (this.wallCd <= 0) G.climb?.pull(this); v.y = Math.max(v.y - TUNE.gravity * dt * (inp.h.jump && v.y > 0 ? .8 : 1.12), -70); }
+        this.air += dt; if (!this.slam) { const cur = Math.hypot(v.x, v.z), s = Math.max((fast ? TUNE.sprint : TUNE.run) * LV(), Math.min(cur, this.turbo > 0 ? 80 : 60)); if (moving) { v.x = damp(v.x, this.wish.x * s, 2.4, dt); v.z = damp(v.z, this.wish.z * s, 2.4, dt); } else { v.x = damp(v.x, 0, .7, dt); v.z = damp(v.z, 0, .7, dt); } const L = this.fling; if (L) { if ((L.t -= dt) <= 0 || this.wish.dot(L.n) < -.4) this.fling = null; else { const q = 15 - v.dot(L.n), w = L.s - v.dot(L.f); if (q > 0) v.addScaledVector(L.n, q); if (w > 0 && this.wish.dot(L.f) > .3) v.addScaledVector(L.f, w); } } if (this.wallCd <= 0) G.climb?.pull(this); v.y = Math.max(v.y - TUNE.gravity * dt * (inp.h.jump && v.y > 0 ? .8 : 1.12), -70); }
       } else if (this.st === 'fly') {
         const s = (fast ? TUNE.flySprint : TUNE.fly) * spdMul, d = t2.copy(this.aimDir()).multiplyScalar(my).addScaledVector(cr, mx); if (inp.h.jump) d.y += 1; if (d.lengthSq() > 1) d.normalize(); const k = fast ? 2.4 : 4; v.x = damp(v.x, d.x * s, k, dt); v.y = damp(v.y, d.y * s + (moving ? 0 : Math.sin(G.time * 1.7) * .35), k, dt); v.z = damp(v.z, d.z * s, k, dt);
       } else if (this.st === 'wall') this.wallMove(dt, moving, fast, mx, my, cf);

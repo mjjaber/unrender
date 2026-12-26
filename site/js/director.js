@@ -27,7 +27,7 @@ export class Director {
   get calm() { return this.stage === 'end'; }
   set(s) { this.stage = s; this.t = 0; this.told = false; this.kills = s === 'bots' ? 0 : this.kills || 0; this.amb = .2; }
   /** Called when play begins. */
-  begin() { if (this.stage !== 'ready') return; if (this.round >= 3) return this.giant(); this.set('bots'); }
+  begin() { if (this.stage !== 'ready') return; this.round = Math.min(this.round, 2); this.set('bots'); }
   tell(t, s) { if (!this.told) { this.told = true; G.banner(t, s, 3.5); } }
 
   // ---------- bots ----------
@@ -66,7 +66,7 @@ export class Director {
     if (this.stage === 'bots') { this.tell(`Round ${NUM[this.round].toLowerCase()}`, this.R.call); heat = .75; if (this.t > 1.6) this.bots(dt, this.R, this.R.live + G.diff.extra, this.R.need - this.kills, false); }
     else if (this.stage === 'hunt') { heat = .9; if (this.t > .9 && !P.dead) this.tell(this.R.hunt, "You can't outrun this one"); if (this.t > 1.5 && !P.dead) { this.arrive(); this.set('boss'); } }
     else if (this.stage === 'boss') { heat = 1; if (!this.boss?.alive && this.boss?.st === 'off') this.arrive(); }
-    else if (this.stage === 'clear') { heat = .5; if (this.t > .7) this.tell(this.beat, this.gift); if (this.t > 5) { if (this.round >= 3) this.giant(); else this.set('bots'); } }
+    else if (this.stage === 'clear') { heat = .5; if (this.t > .7) this.tell(this.beat, this.gift); if (this.t > 5) { if (this.round >= 3) this.giantDown(); /* the last hunter was the end of it */ else this.set('bots'); } }
     else if (this.stage === 'giant') { heat = .8; if (this.t > .3 && !P.dead) { this.tell('Ashmaw has found you', G.inp?.thumbs ? 'Get on a roof. Defense stops his fire.' : 'Get on a roof. He follows wherever you go.'); if (this.t > 1.2 && !P.dead && !G.sun.on) { if (G.cars?.ride && P.speed > 60) return; G.sun.start(true); G.onGiant?.(); } } }
     else if (this.stage === 'end') { const n = this.bots(dt, { kinds: ['gun', 'blade', 'stalk', 'crawl', 'guard'], sky: 'drone' }, 3, 3, true); heat = n ? .62 : clamp(P.speed / 60, .12, .45); }
     G.snd.heat = lerp(G.snd.heat, heat, 1 - Math.exp(-1.2 * dt));

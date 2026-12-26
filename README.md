@@ -2,7 +2,7 @@
 
 **[Play it now](https://mjjaber.github.io/unrender/)**
 
-![A swordsman on a rooftop facing two hunters and a giant horned beast](site/cover.jpg)
+![A swordsman on a rooftop facing two hunters](site/cover.jpg)
 
 A third-person action game that runs in the browser, with nothing to install. Sprint up skyscrapers, slow time, send bullets back with a katana, hijack a car that fires rockets, and bring buildings down.
 
@@ -19,9 +19,8 @@ On a phone the game is always in landscape, even with the rotation lock on. The 
 | 1 | 10: gunmen and swordsmen | Kuroha, the Shadow |
 | 2 | 15: spiders that leap, ninjas that vanish | Tetsu, the Iron Oni |
 | 3 | 20: shield guards, heavy gunners, diving bombers | The Warden |
-| Last | | Ashmaw, a giant |
 
-You can't outrun a hunter or Ashmaw: they follow you across the whole city. Each hunter you beat gives you new powers. The game remembers the round you reached.
+You can't outrun a hunter: they follow you across the whole city. Each hunter you beat gives you new powers. The game remembers the round you reached.
 
 ## The Skywalls
 
@@ -41,7 +40,7 @@ Long walls hang in the air above the city. There are eleven levels, all open fro
 | Spindle | Five towers, one on top of the other |
 | Sheer | Three cliffs of light, straight up |
 
-Every platform is held by guards: ninja bots first, then elites, and a mini boss on every third platform and at the end. A platform only becomes your checkpoint when its guards are down, and the clock waits while you fight. Sword bots block more and more when you only spam the attack, so parry them or dodge and hit back.
+Every platform is held by guards: ninja bots first, then elites, and a mini boss on every third platform and at the end. You can run past them. But a platform only becomes your checkpoint when its guards are down, so if you fall you go back to the last one you won. The clock waits while you stand on a guarded platform. Sword bots block more and more when you only spam the attack, so parry them or dodge and hit back.
 
 A fall takes you back to the last platform and costs nothing but time. Each level has bronze, silver and gold times, and your best run comes along as a golden light to race. Reaching the crown gives you a third jump in the air. More long walls float all over the city, just for running.
 

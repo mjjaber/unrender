@@ -12,8 +12,8 @@ const V3 = T.Vector3, a = new V3(), b = new V3(), UP = new V3(0, 1, 0), $ = id =
 const RADIO = {
   start: ["You made it! Thank you for coming.", "Something is deleting our city, and it sends bots. Fight them!"],
   kuroha: ["That was one of our three guards. We built them, remember?", "Something changed them. Be careful."],
-  tetsu: ["I found it. It's Ashmaw, the cleaner we wrote.", "It was made for old files. Now he deletes everything."],
-  warden: ["That was the last guard. Now Ashmaw comes himself.", "I'm locked in behind that black sun. Please, get me out."],
+  tetsu: ["I found it. The cleaner we wrote took over our guards.", "It was made for old files. Now it deletes everything."],
+  warden: ["That was the last guard. The cleaner has nobody left!", "The way out is open. Take off your headset. I'll find you."],
   ashmaw: ["He's breaking! I can see the way out.", "Take off your headset. I'll find you."],
 };
 /** The names that come up when a hunter arrives. */
