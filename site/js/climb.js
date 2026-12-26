@@ -108,6 +108,8 @@ const VS = /* glsl */`attribute vec3 iPos,iHalf; attribute vec4 iA,iB,iH,iK,iG; 
 void main(){ vA=iA; vB=iB; vR=iH; vS=iK; vG=iG; vH=iHalf; vN=normal; vL=position*2.*iHalf; vec3 o=iPos-uCamT; o.xz=mod(o.xz+TILE*.5,TILE)-TILE*.5; o.y=iPos.y-uCam.y; vW=uCam+o+vL; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }`;
 const FS = /* glsl */`varying vec3 vL,vW; flat varying vec3 vN,vH; flat varying vec4 vA,vB,vR,vS,vG; uniform vec4 uTrail[8]; ${GLSL}${DIGITS}
 uniform vec3 uCol[${NCOL}]; vec3 hue(float s){ return alarmed(uCol[int(s+.5)]); }
+vec4 hexC(vec2 p){ const vec2 s=vec2(1.,1.7320508); vec4 hC=floor(vec4(p,p-vec2(.5,1.))/s.xyxy)+.5; vec4 h=vec4(p-hC.xy*s,p-(hC.zw+.5)*s); return dot(h.xy,h.xy)<dot(h.zw,h.zw)?vec4(h.xy,hC.xy):vec4(h.zw,hC.zw+.5); }
+float hexD(vec2 q){ q=abs(q); return max(dot(q,vec2(.5,.8660254)),q.x); }
 float rect(vec2 p, vec4 r){ if(r.y<=r.x) return 99.; vec2 c=vec2(r.x+r.y,r.z+r.w)*.5, d=abs(p-c)-vec2(r.y-r.x,r.w-r.z)*.5; return length(max(d,0.))+min(max(d.x,d.y),0.); }
 void main(){
   vec3 n=vN, V=vW-uCam; float dist=length(V); V/=dist; float aa=max(dist*.0012,.012), seed=vA.y, pres=vA.w; vec3 c=hue(vA.z), F=fill(n), Sn=uSunC*max(dot(n,uSun),0.), col;
@@ -117,13 +119,14 @@ void main(){
     if(vB.y>0.){ float cut=vB.y*len, j=h21(floor(p/1.7)+seed*9.); if(al<cut+j*5.-2.) discard; }
     if(!wide){ float e=ax?vL.x:vL.z, r=ax?vL.z:vL.x, m=abs(n.y)>.5?r:vL.y; col=vec3(.09,.105,.125)*F+skyLite(reflect(V,n))*.16; col*=1.-.4*smoothstep(.44,.5,abs(fract(m/4.)-.5)); col+=c*(smoothstep(.16+aa,.05,abs(abs(e)-1.1))*1.1+smoothstep(.14+aa,.03,abs(e))*(.35+.65*step(.4,fract(m*.12-uWT*.9)))*.8); }
     else {
-      // dark lacquer in long panels, each leaning a little, so the sky breaks up as he runs along
-      vec2 ps=vec2(12.,hh/4.), id=floor(p/ps), q=fract(p/ps)*ps; float r=h21(id+seed*57.), r2=h11(r*71.); vec2 pe=min(q,ps-q); float seam=min(pe.x,pe.y);
-      vec3 nn=normalize(n+vec3(h11(r*31.)-.5,(r2-.5)*.7,h11(r*83.)-.5)*.07), rf=reflect(V,nn); float fr=.09+.42*pow(1.-max(dot(-V,nn),0.),5.), cl=mix(.42,1.,smoothstep(2.,26.,dist)); // lines right in front of the eye stay quiet
-      vec3 alb=mix(vec3(.10,.125,.155),vec3(.17,.175,.20),r)*(.82+.36*vnoise(p*vec2(.35,1.6)+seed*40.)); col=alb*(F*.85+Sn*.45)+skyLite(rf)*fr*.95;
-      col*=1.-.55*smoothstep(.10+aa,.02,seam); col+=c*.10*smoothstep(.05,.0,abs(seam-.22))*near_;
-      if(r2>.62){ float rib=abs(fract(q.y*1.4)-.5); col*=.80+.35*smoothstep(.12,.30,mix(rib,.25,1.-near_)); }                                   // vents
-      else if(r2<.30&&near_>.01){ vec2 g=q*1.1, gi=floor(g), gf=fract(g)-.5; float k=h21(gi+id*13.), ln=k<.5?abs(gf.x):abs(gf.y); float run=step(.62,h11(k*31.+floor(uWT*1.5+k*7.))); col+=c*smoothstep(.09,.03,ln)*step(.35,k)*(.10+.75*run*step(.8,k))*near_*step(.5,seam); } // circuits
+      // hard light: a honeycomb of dark glass, with lanes of light running inside it
+      vec2 hp=p/2.6; vec4 hx=hexC(hp); float he=.5-hexD(hx.xy), r=h21(hx.zw+seed*57.), r2=h11(r*71.), ha=aa/2.6, far_=1.-smoothstep(70.,210.,dist);
+      vec3 nn=normalize(n+vec3(h11(r*31.)-.5,(r2-.5)*.7,h11(r*83.)-.5)*.05), rf=reflect(V,nn); float fr=.07+.42*pow(1.-max(dot(-V,nn),0.),5.), cl=mix(.42,1.,smoothstep(2.,26.,dist)); // lines right in front of the eye stay quiet
+      vec3 c2=mix(c,vec3(.60,.32,1.),.65); col=mix(vec3(.016,.020,.046),vec3(.040,.030,.085),r)*(F*1.1+Sn*.3+.4)+skyLite(rf)*fr*.9;
+      vec2 vt=vec2((ax?V.z:V.x)*vB.x,V.y)/max(abs(dot(V,n)),.3), pin=p+vt*1.5; float it=vB.z>1.5?-pin.y:vB.z>.5?pin.y:pin.x, is=vB.z>.5?pin.x:pin.y, lr=h11(floor(is/1.25)+seed*13.), lf=abs(fract(is/1.25)-.5), ph=fract(it*.022*(.6+lr)-uWT*(.25+.5*lr)+lr*7.);
+      float inb=step(0.,pin.x)*step(pin.x,len)*step(0.,pin.y)*step(pin.y,hh); col+=mix(c,c2,step(.5,lr))*smoothstep(.20+aa,.05,lf)*step(.30,lr)*mix(.16,.05+1.1*pow(ph,7.),far_)*inb*cl*.8;
+      float hw_=pow(max(0.,sin((vB.z>.5?hx.w*4.5:hx.z*2.6)*.07-uWT*1.5+seed*6.)),10.); col+=c*smoothstep(.055+ha,.0,he)*(.16+.75*hw_)*far_*cl+c*.02*(1.-far_);
+      if(r2>.84) col+=c2*(.05+.07*sin(uWT*2.+r*40.))*smoothstep(.0,.08,he)*cl; else if(r2<.10){ float dg=digit(hx.xy*1.5+.5,hx.zw,r,ha*1.5); col+=c*dg*.35*step(abs(hx.x),.33)*step(abs(hx.y),.33)*near_*cl; }
       // two rails of light, and arrows that run ahead of him
       float up=vB.z, tr=up>1.5?-y:up>.5?y:al, si=up>.5?al-len*.5:y-hh*.5, hw=up>.5?len*.5:hh*.5; float rail=abs(abs(si)-hw*.60); float dash=smoothstep(.0,.25,fract(tr*.045-uWT*1.1))*smoothstep(1.,.65,fract(tr*.045-uWT*1.1));
       col+=c*smoothstep(.16+aa,.04,rail)*(.30+1.1*dash)*cl;
@@ -233,6 +236,7 @@ export class Climb {
     }
     for (const r of L.RINGS) { if ((r.cd -= dt) > 0) continue; const x = wrapD(P.p.x - r.p.x), y = P.p.y - r.p.y, z = wrapD(P.p.z - r.p.z), q = x * r.n.x + y * r.n.y + z * r.n.z; if (Math.abs(q) < 5 + P.speed * dt && Math.hypot(x - r.n.x * q, y - r.n.y * q, z - r.n.z * q) < r.r + .8) { this.launch(r); break; } }
     const near = P.p; for (const m of L.MOTES) { if (m.got || m.W.b.off) continue; if (Math.abs(m.W.y0 + m.y - near.y) > 30) continue; const q = this.mote(m, near); if (m.W.cork) q.y = near.y + (q.y - near.y) * .6; if (q.distanceToSquared(near) < 12) { m.got = true; this.lights++; this.chain = (this.chainT > 0 ? this.chain + 1 : 0); this.chainT = 1.2; P.addFocus(1.6); P.hp = Math.min(G.maxHp(), P.hp + .6); G.snd.pick(this.chain); G.fx.burst(q, 5, 5, colOf(m.W), { life: .45, s1: .08 }); } } this.chainT = Math.max(0, (this.chainT || 0) - dt);
+    if (P.st === 'air' && !P.toss && this.last?.cork && P.v.y > 0 && P.p.y > this.last.b.top - 1) this.over(P); // out of a tower's top, however he left its wall
     if (L.chase) this.hunt(dt, P); const p = this.under(P); if (p) { this.idle += dt; if (p === L.TOP || p.i > this.cp) this.arrive(p); } else { const n = L.PADS[this.cp + 1]; if (n?.pass && n.pass(P, n)) this.arrive(n); else if (P.st !== 'wall' && !P.toss && (P.p.y < this.pad.low || P.st === 'ground' && P.p.y - HB < this.pad.low + 22) || this.pad.out?.(P)) this.back(); }
     if (!this.on) return; if (this.cp === 0 && this.idle > 14 && !this.away) this.quit();
   }

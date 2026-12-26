@@ -1,11 +1,11 @@
-// The weather of the simulation: calm natural skies that drift into one another, and one red sky that only means danger.
+// The weather of the simulation: neon nights in blue and purple that drift into one another, and one red sky that only means danger.
 import { G, U, clamp, damp, lerp } from './shared.js';
 // zenith, haze (away from the sun), glow (toward it), sunlight; rain and petals 0..1
 export const SKIES = [
-  { n: 'Golden hour', zen: [.022, .070, .096], haz: [.118, .180, .205], glo: [.375, .255, .165], sun: [1.00, .640, .360], rain: 0, petal: 1 },
-  { n: 'Soft rain', zen: [.036, .054, .066], haz: [.128, .160, .160], glo: [.262, .262, .222], sun: [.56, .540, .440], rain: 1, petal: .15 },
-  { n: 'Lilac hour', zen: [.034, .044, .104], haz: [.134, .136, .210], glo: [.40, .205, .235], sun: [.92, .580, .540], rain: 0, petal: .8 },
-  { n: 'Blue dawn', zen: [.016, .056, .118], haz: [.075, .165, .235], glo: [.330, .300, .265], sun: [.86, .720, .580], rain: .12, petal: .6 },
+  { n: 'Violet night', zen: [.016, .018, .085], haz: [.105, .075, .235], glo: [.42, .16, .44], sun: [.85, .45, 1.0], rain: 0, petal: .3 },
+  { n: 'Neon rain', zen: [.010, .030, .085], haz: [.055, .120, .240], glo: [.16, .34, .52], sun: [.45, .75, 1.0], rain: 1, petal: 0 },
+  { n: 'Ultraviolet', zen: [.030, .012, .090], haz: [.150, .070, .240], glo: [.50, .14, .36], sun: [1.0, .45, .80], rain: 0, petal: .3 },
+  { n: 'Electric blue', zen: [.008, .028, .110], haz: [.050, .130, .270], glo: [.22, .30, .55], sun: [.55, .70, 1.0], rain: .15, petal: .2 },
 ];
 const ALARM = { zen: [.0060, .0040, .0080], haz: [.032, .010, .018], glo: [.30, .026, .020], sun: [1, .17, .06], rain: .8, petal: 0 }, HOLD = 150, FADE = 22;
 const VOID = { zen: [.010, .010, .020], haz: [.062, .046, .060], glo: [.30, .130, .085], sun: [1, .56, .34], rain: .5, petal: 0 };

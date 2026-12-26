@@ -46,8 +46,8 @@ function tube(F, u, ext, y0, h, stage, { turn = 1, R = 15, door = 11, gate = 29,
 level({ id: 'cork', name: 'Corkscrew', line: 'Run round the inside of the towers. The corners carry you up.', par: 36, silver: 1.5, track: 7, sky: 2, tint: [.80, .56, 1], cols: [[.62, .60, 1], [.92, .50, 1], [1, .52, .78]] }, () => {
   const A = way(120, 930, 0, -1, 0); deck(A, 0, 0, 160, 13, 13, A, 'Corkscrew', 'Follow the wall in, and push up it a little.');
   const t1 = tube(A, 16, 40, 152, 84, 0), B = way(t1.x, t1.z, 0, -1, 1); deck(B, 0, 0, t1.top + 1, 8, 8, B, 'The other way round', 'Follow the lights. The red is off their line.', { low: 200 });
-  const t2 = tube(B, 25, 40, t1.top - 8, 100, 1, { turn: -1, hot: (i, o) => i === 1 ? [[2, 26, 34, 38], [2, 26, 66, 70]] : i === 2 ? [[2, 26, 42, 46]] : [] }), C = way(t2.x, t2.z, 0, -1, 2); deck(C, 0, 0, t2.top + 1, 8, 8, C, 'Faster', 'Green in a corner. Hold on.', { low: t1.top - 26 });
-  const t3 = tube(C, 25, 40, t2.top - 8, 112, 2, { rise: 11, bo: (i, o) => i === 0 ? [[o + 1, o + 29, 42, 58]] : i === 2 ? [[2, 30, 60, 78]] : [], hot: (i, o) => i === 1 ? [[2, 28, 41, 45], [2, 28, 77, 81]] : [] }), D = way(t3.x, t3.z, 0, -1, 0); deck(D, 0, 0, t3.top + 1, 9, 9, D, 'The eye of the needle', '', { low: t2.top - 26 });
+  const t2 = tube(B, 25, 40, t1.top - 8, 100, 1, { turn: -1, hot: (i, o) => i === 1 ? [[2, 26, 34, 38], [2, 26, 78, 82]] : i === 2 ? [[2, 26, 42, 46]] : [] }), C = way(t2.x, t2.z, 0, -1, 2); deck(C, 0, 0, t2.top + 1, 8, 8, C, 'Faster', 'Green in a corner. Hold on.', { low: t1.top - 26 });
+  const t3 = tube(C, 25, 40, t2.top - 8, 112, 2, { rise: 11, bo: (i, o) => i === 0 ? [[o + 1, o + 29, 42, 58]] : i === 2 ? [[2, 30, 60, 78]] : [], hot: (i, o) => i === 1 ? [[2, 28, 41, 45], [2, 28, 88, 92]] : [] }), D = way(t3.x, t3.z, 0, -1, 0); deck(D, 0, 0, t3.top + 1, 9, 9, D, 'The eye of the needle', '', { low: t2.top - 26 });
 });
 
 // ---------- 4. Slingshot: rings that throw him across the city ----------

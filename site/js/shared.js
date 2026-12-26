@@ -70,7 +70,7 @@ vec3 skyLite(vec3 d){
 // Soft light from the whole sky on a surface facing n. Everything that is not a lamp is lit by this and the sun.
 vec3 fill(vec3 n){ return (uHaz*(.80-.20*n.y)+uZen*(.70+.55*n.y))*(1.-uFocus*(1.-uAlarm)*.55); }
 vec3 alarmed(vec3 c){ return mix(c, vec3(1.,.10,.06)*max(c.r,max(c.g,c.b)), uAlarm*.78); } // in a fight every lamp in the city turns red
-vec3 neon(float h){ h = fract(h)*6.; return alarmed(h<1.?vec3(.32,1.,.78):h<2.?vec3(.38,.80,1.):h<3.?vec3(.68,.50,1.):h<4.?vec3(1.,.46,.60):h<5.?vec3(1.,.62,.32):vec3(.86,.95,1.)); }
+vec3 neon(float h){ h = fract(h)*6.; return alarmed(h<1.?vec3(.25,.90,1.):h<2.?vec3(.30,.55,1.):h<3.?vec3(.66,.40,1.):h<4.?vec3(1.,.32,.86):h<5.?vec3(.48,.36,1.):vec3(.70,.92,1.)); }
 vec3 fogged(vec3 col, vec3 wp){
   vec3 v = wp-uCam; float d = length(v); v /= d;
   float low = exp(-max(wp.y,0.)*.028);

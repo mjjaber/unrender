@@ -306,7 +306,7 @@ void main(){
       vec3 pn = normalize(wn+vec3(h11(r*31.)-.5, (h11(r*57.)-.5)*.6, h11(r*83.)-.5)*.055*(1.-far));
       vec3 rf = reflect(V, pn); float fr = mix(.24,.10,uAlarm)+.76*pow(1.-max(dot(-V,pn),0.),4.);
       vec3 glass = skyLite(rf)*fr*1.35;
-      vec3 lamp = alarmed(mix(vec3(1.,.58,.27), vec3(1.,.80,.56), step(.45,h11(r*19.))))*(.30+.75*h11(r*41.));
+      vec3 lamp = alarmed(h11(r*19.) < .4 ? vec3(.36,.72,1.) : h11(r*19.) < .75 ? vec3(.72,.44,1.) : h11(r*19.) < .9 ? vec3(1.,.40,.84) : vec3(1.,.82,.62))*(.30+.75*h11(r*41.));
       lamp = mix(lamp, dcol(vD.w)*(.35+.8*h11(r*47.)), step(h11(r*29.), .20));
       lamp *= mix(.35,1.,f.y);
       float room = h11(r*63.);           // blinds, half-drawn shades, clutter on the sill
