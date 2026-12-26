@@ -76,5 +76,5 @@ export class Director {
   markers() { if (this.boss?.alive) return [{ p: this.boss.center, boss: true }]; if (this.stage === 'bots') return this.foes.all.filter(e => e.alive && !e.boss).map(e => ({ p: e.center, bot: true })); return []; }
   goal() { const r = `Round ${this.round + 1} of 3`; return this.stage === 'end' ? 'The city is yours' : this.stage === 'bots' ? `${r}: ${this.kills} of ${this.R.need} bots` : this.stage === 'hunt' || this.stage === 'boss' ? `${r}: beat ${this.foes[this.R.boss].name.split(',')[0]}` : this.stage === 'clear' ? `Round ${this.round} of 3 complete` : this.stage === 'giant' ? 'Last fight: Ashmaw' : ''; }
   save() { return { round: this.stage === 'end' ? 0 : this.round, wins: this.wins }; }
-  restore(d) { this.wins = d.wins || 0; this.round = clamp(d.round | 0, 0, 3); for (let i = 0; i < [0, 2, 4, 5][this.round]; i++) { this.anchors[i].state = 'done'; this.anchors[i].t = 9; } }
+  restore(d) { this.wins = d.wins || 0; this.round = clamp(d.round | 0, 0, 2); /* Ashmaw never opens a game: whoever stopped in front of him meets the last hunter again first */ for (let i = 0; i < [0, 2, 4, 5][this.round]; i++) { this.anchors[i].state = 'done'; this.anchors[i].t = 9; } }
 }
