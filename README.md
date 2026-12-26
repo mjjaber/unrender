@@ -25,7 +25,7 @@ You can't outrun a hunter or Ashmaw: they follow you across the whole city. Each
 
 ## The Skywalls
 
-Long walls hang in the air above the city. There are eight levels, all open from the start. Pick one under Skywalls in the menu, or jump on the first wall from the first rooftop.
+Long walls hang in the air above the city. There are eleven levels, all open from the start. Pick one under Skywalls in the menu, or jump on the first wall from the first rooftop.
 
 | Level | What it is |
 | --- | --- |
@@ -37,6 +37,11 @@ Long walls hang in the air above the city. There are eight levels, all open from
 | Over the Edge | Straight up one side of a tower, straight down the other |
 | Rush Hour | The walls are trains |
 | The Long Way Up | All of it, up to a second crown |
+| Updraft | Three flights of walls, and each one ends in a climb straight up |
+| Spindle | Five towers, one on top of the other |
+| Sheer | Three cliffs of light, straight up |
+
+Every platform is held by guards: ninja bots first, then elites, and a mini boss on every third platform and at the end. A platform only becomes your checkpoint when its guards are down, and the clock waits while you fight. Sword bots block more and more when you only spam the attack, so parry them or dodge and hit back.
 
 A fall takes you back to the last platform and costs nothing but time. Each level has bronze, silver and gold times, and your best run comes along as a golden light to race. Reaching the crown gives you a third jump in the air. More long walls float all over the city, just for running.
 

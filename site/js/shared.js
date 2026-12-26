@@ -22,9 +22,9 @@ export const U = {
 
 // Difficulty: damage taken, enemy health, how many may shoot at once, aim time, and what a lazy (untimed) block costs.
 export const DIFF = {
-  story: { dmg: .6, hp: .8, tokens: 2, aim: 1.25, guard: 0, extra: 0, lead: .4 },
+  story: { block: .8, dmg: .8, hp: 1, tokens: 2, aim: 1.12, guard: 0, extra: 0, lead: .4 },
   normal: { dmg: 1.2, hp: 1.1, tokens: 3, aim: .95, guard: 6, extra: 0, lead: .7 },
-  hard: { dmg: 1.8, hp: 1.5, tokens: 5, aim: .74, guard: 10, extra: 1, lead: 1 },
+  hard: { block: 1.15, dmg: 1.8, hp: 1.5, tokens: 5, aim: .74, guard: 10, extra: 1, lead: 1 },
 };
 G.diff = DIFF.normal;
 G.has = n => (G.director?.done || 0) >= n; // the hunters he beats leave their powers behind

@@ -176,13 +176,13 @@ dd{text-shadow:0 0 3px #0b1716,0 1px 8px #0b1716}
 #levels,#won{background:#0b1716e6}#levels .in{width:min(1060px,100%)}#won .in{width:min(560px,100%)}
 .lvtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.lvtop h2{margin:0}
 #lvback{min-height:46px;padding:0 22px;border:0;border-radius:2px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff40;font-weight:700}
-#lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-height:calc(100*var(--vh) - 84px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent;padding-bottom:8px}#lv button{touch-action:pan-y}
 #lv button{display:grid;grid-template-rows:auto 1fr auto;gap:5px;text-align:left;padding:15px 14px 12px;border:0;border-top:3px solid var(--c);border-radius:2px;background:#ffffff12;min-height:138px}
 #lv button:hover{background:#ffffff22}#lv b{font-size:18px;font-weight:800;font-stretch:112%;line-height:1.1;color:var(--c)}#lv span{font-size:14px;line-height:1.32;color:#dbe5e0}#lv i{font-style:normal;font-size:13px;font-weight:700;color:var(--dim)}
 i.gold,.medal.gold{color:#ffd36b!important}i.silver,.medal.silver{color:#dfe9f2!important}i.bronze,.medal.bronze{color:#e0a070!important}
 .medal{font-size:22px;font-weight:800;margin:-6px 0 14px;color:var(--ice)}
 .stats{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 20px;margin:0 0 16px;font-size:17px}.stats dt{color:var(--dim)}.stats dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
-:where(.thin) #lv{grid-template-columns:repeat(2,minmax(0,1fr))}:where(.short) #lv{gap:7px}:where(.short) #lv button{min-height:0;height:calc(50*var(--vh) - 47px);min-height:112px;padding:9px 11px 8px;gap:2px}:where(.short) #lv b{font-size:15.5px}:where(.short) #lv span{font-size:12.5px;line-height:1.26}:where(.short) #lv i{font-size:12px}:where(.short) .lvtop{margin-bottom:8px}:where(.short) .lvtop h2,:where(.short) #won h2{font-size:26px;margin-bottom:4px}:where(.short) #lvback{min-height:44px}
+:where(.thin) #lv{grid-template-columns:repeat(2,minmax(0,1fr))}:where(.short) #lv{gap:7px}:where(.short) #lv button{min-height:0;height:calc(43*var(--vh) - 40px);min-height:112px;padding:9px 11px 8px;gap:2px}:where(.short) #lv b{font-size:15.5px}:where(.short) #lv span{font-size:12.5px;line-height:1.26}:where(.short) #lv i{font-size:12px}:where(.short) .lvtop{margin-bottom:8px}:where(.short) .lvtop h2,:where(.short) #won h2{font-size:26px;margin-bottom:4px}:where(.short) #lvback{min-height:44px}
 :where(.short) .medal{font-size:18px;margin:0 0 8px}:where(.short) .stats{font-size:15px;gap:2px 20px;margin-bottom:9px}:where(.short) #won p{margin-bottom:10px;font-size:14px;max-width:none}:where(.short) #won .go button{padding:0 16px;font-size:15.5px;min-height:46px}
 /* the weapon in hand */
 #arm{position:absolute;left:max(24px,var(--il));bottom:calc(max(26px,var(--ib)) + 62px);font-size:15px;font-weight:700}
@@ -251,7 +251,7 @@ i.gold,.medal.gold{color:#ffd36b!important}i.silver,.medal.silver{color:#dfe9f2!
 
 <section id="menu" class="panel"><button id="film" hidden>Watch the intro</button><div class="in">
   <h1 data-t="UNRENDER"><span>UNRENDER</span></h1>
-  <p>Fight the bots, and a hunter comes for you. Beat all three hunters, and Ashmaw wakes up. Or run the Skywalls: eight levels of walls in the sky.</p>
+  <p>Fight the bots, and a hunter comes for you. Beat all three hunters, and Ashmaw wakes up. Or run the Skywalls: eleven levels of walls in the sky, with guards on every platform.</p>
   <div class="load"><i id="bar"></i></div>
   <div class="seg diff" role="group" aria-label="Difficulty"><button data-d="story">Story</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div>
   <div class="go"><button id="play" disabled>Loading</button><button id="climb" class="alt" disabled>Skywalls</button><button id="full" class="alt fsb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div>

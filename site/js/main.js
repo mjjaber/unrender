@@ -176,7 +176,7 @@ document.addEventListener('fullscreenchange', fullUI); fullUI();
   document.querySelectorAll('input[type=range]').forEach(b => b.addEventListener('touchstart', e => { if (V.turned) e.preventDefault(); }, { passive: false }));
 }
 inp.onPause = () => G.state === 'scene' ? story.skip() : G.state === 'pause' ? 0 : pause(); addEventListener('keydown', e => { if (e.code === 'Enter' && !e.repeat && G.state === 'scene') { e.preventDefault(); story.skip(); } }); addEventListener('blur', () => { if (!window.__test) pause(); });
-G.onKill = e => { G.stats.kills++; P.addFocus(12); dir.killed(e); arms.kill(e); if (G.has(5)) P.hp = Math.min(G.maxHp(), P.hp + 8); if (G.foes.filter(x => x.alive && x !== e).length === 0 && !e.boss) { G.slowT = Math.max(G.slowT, .5); P.mo.T.idle = .35; P.mo.next_ = IDLES.filter(I => /flick|twirl|shoulder/.test(I.n))[Math.floor(Math.random() * 3)]; } };
+G.onKill = e => { G.stats.kills++; P.addFocus(12); const post = !!e.post; climb.killed(e); if (!post) dir.killed(e); arms.kill(e); if (G.has(5)) P.hp = Math.min(G.maxHp(), P.hp + 8); if (G.foes.filter(x => x.alive && x !== e).length === 0 && !e.boss) { G.slowT = Math.max(G.slowT, .5); P.mo.T.idle = .35; P.mo.next_ = IDLES.filter(I => /flick|twirl|shoulder/.test(I.n))[Math.floor(Math.random() * 3)]; } };
 G.onDeath = () => { respawnT = 2.4; G.toast('Signal lost. Reloading you.', 2.4); };
 G.onWin = () => { G.slowT = 2.4; wipeBullets(); for (const e of G.foes) if (e.alive) e.hurt(99, new T.Vector3(0, 1, 0), 'crack'); const s = sun.C; G.end = .001; snd.win(); U.uBreaks.value[5].set(s.x, 0, s.z, 1); endT = 8; story.radio('ashmaw', 2.2); };
 /** Ashmaw is gone: the morning after, and then the numbers. */
@@ -216,7 +216,7 @@ function tick(rdt, draw = true) {
   G.time += rdt; U.uTime.value = G.time; let wdt = 0, pdt = 0; if (G.state !== 'play') { const n = inp.nav(rdt); if (G.state !== 'scene') padMenu(n); else if (n && (n.start || n.back && !story.cur.live)) story.skip(); }
   if (G.state === 'play') {
     G.stats.time += rdt; inp.poll(rdt); const n = Math.ceil(rdt / .0215); for (let i = 0; i < n; i++) { const [w, p] = step(rdt / n); wdt += w; pdt += p; } P.camera(cam, rdt, W / H); story.glide(cam, rdt);
-    if (P.dead) { P.dead += rdt; if ((respawnT -= rdt) <= 0) { P.reset(); P.p.copy(sun.on && sun.alive ? sun.respawn() : climb.on ? climb.spot() : safe); P.p.y += 1; P.camI = false; P.inv = 2; G.glitch = .8; wipeBullets(); dir.fell(); } }
+    if (P.dead) { P.dead += rdt; if ((respawnT -= rdt) <= 0) { P.reset(); P.p.copy(sun.on && sun.alive ? sun.respawn() : climb.on ? climb.spot() : safe); P.p.y += 1; P.camI = false; P.inv = 2; G.glitch = .8; wipeBullets(); dir.fell(); if (climb.on) climb.unpost(); } }
     else if ((safeT -= rdt) <= 0 && P.st === 'ground' && P.hurtT > 2) { safeT = 1; safe.copy(P.p); }
     drawHud(rdt); if (inp.touch) flame(rdt); buzz(); G.shake = Math.max(0, G.shake - rdt * 2.2); if (hintT <= 0 && bannT <= 0) story.live(rdt); if (endT > 0 && (endT -= rdt) <= 0) finale(); if (soon) { const f = soon; soon = null; f(); }
   } else if (G.state === 'scene') { [wdt, pdt] = story.tick(rdt); if (G.state !== 'scene') { P.camera(cam, .016, W / H); story.glide(cam, rdt); }

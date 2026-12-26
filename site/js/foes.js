@@ -46,7 +46,11 @@ const KIND = {
   blade: { hp: 5, scale: 1.02, speed: 12, acc: [1, .16, .03], base: [.30, .27, .27] },
   heavy: { suit: 1, hp: 13, scale: 1.28, speed: 3.6, acc: [1, .55, .08], base: [.050, .036, .020], fx: [1, .62, .16] },
   stalk: { suit: 1, hp: 5, scale: 1, speed: 13, acc: [.58, .22, 1], base: [.020, .014, .034], fx: [.62, .30, 1] },  // vanishes, and comes back behind you
-  guard: { suit: 1, hp: 7, scale: 1.16, speed: 8.5, acc: [1, .55, .08], base: [.040, .030, .018], fx: [1, .62, .16], sh: 6 }, // a wall of light in front of him
+  ninja: { suit: 1, hood: 1, block: .3, hp: 12, scale: .98, speed: 14, quick: .7, acc: [.30, .85, 1], base: [.012, .016, .030], fx: [.35, .80, 1] },                          // the guards of the Skywalls
+  elite: { suit: 1, helm: 1, block: .4, hp: 20, scale: 1.12, speed: 13, dmg: 1.3, quick: .55, acc: [1, .30, .85], base: [.030, .012, .034], fx: [1, .36, .86] },
+  captain: { suit: 1, helm: 1, big: 1, block: .42, quick: .6, hp: 60, scale: 1.55, speed: 10, dmg: 1.5, reach: 1.35, sh: 8, acc: [.70, .40, 1], base: [.022, .014, .040], fx: [.72, .44, 1] },
+  warlord: { suit: 1, helm: 1, big: 1, block: .5, quick: .45, hp: 95, scale: 1.85, speed: 11.5, dmg: 1.6, reach: 1.55, sh: 12, acc: [1, .22, .50], base: [.040, .008, .020], fx: [1, .26, .52] },
+  guard: { suit: 1, block: 0, hp: 7, scale: 1.16, speed: 8.5, acc: [1, .55, .08], base: [.040, .030, .018], fx: [1, .62, .16], sh: 6 }, // a wall of light in front of him
 };
 /** A free spot near the hero, on ground at about his height: [x, y, z], or null when there is none (he is flying, or on a wall). */
 export function spotNear(r0, r1, o = {}) {
@@ -77,7 +81,7 @@ export class Foe {
   }
   spawn(type, x, y, z, home) {
     const K = this.K = KIND[type]; this.type = type; this.hp = this.max = K.hp * G.diff.hp; this.b.hy = .92 * K.scale; this.b.hx = .4 * K.scale; this.b.p.set(x, y + this.b.hy + .02, z); this.v.set(0, 0, 0); this.rig.root.scale.setScalar(K.scale); this.alive = true; this.st = 'in'; this.t = 0; this.cd = rand(.5, 1.8); this.hit = 0; this.warn = 0; this.laser = 0; this.home = home; this.root.visible = true; this.rad = .5 * K.scale; this.blind = 0; this.strafe = rand() < .5 ? -1 : 1; this.gl = 1;
-    this.ai = type === 'gun' || type === 'heavy' ? 'gun' : 'blade'; const st = type === 'stalk', gd = type === 'guard'; this.gun.visible = type === 'gun'; this.big.visible = type === 'heavy'; this.sw.visible = this.ai === 'blade'; this.sw.scale.setScalar(st ? .78 : 1); this.arm.visible = type !== 'gun' && !st; this.sho.forEach((s, i) => s.visible = type === 'heavy' || gd || (type === 'blade' && i === 0)); this.hood.visible = this.off.visible = st; this.helm.visible = gd || type === 'heavy'; this.sh = (K.sh || 0) * G.diff.hp; this.shd.visible = gd; this.shM.uniforms.uK.value = 1; this.lost = 0; this.trick = rand(1, 2.4);
+    this.ai = type === 'gun' || type === 'heavy' ? 'gun' : 'blade'; const st = type === 'stalk', gd = type === 'guard'; this.gun.visible = type === 'gun'; this.big.visible = type === 'heavy'; this.sw.visible = this.ai === 'blade'; this.sw.scale.setScalar(st ? .78 : 1); this.arm.visible = type !== 'gun' && !st; this.sho.forEach((s, i) => s.visible = type === 'heavy' || gd || !!K.helm || (type === 'blade' && i === 0)); this.hood.visible = this.off.visible = st || !!K.hood; this.helm.visible = gd || type === 'heavy' || !!K.helm; this.post = null; this.spam = 0; this.open = 0; this.tough = 0; this.sh = (K.sh || 0) * G.diff.hp; this.shd.visible = gd || !!K.big; this.shM.uniforms.uK.value = 1; this.lost = 0; this.trick = rand(1, 2.4);
     const R = this.rig; R.body.material.uniforms.uBase.value.setRGB(...K.base); R.body.material.uniforms.uStyle.value = K.suit ? 7 : 5; this.sw.traverse(o => o.material?.uniforms.uAccent.value.setRGB(...K.acc)); R.mats.forEach(m => { if (m.uniforms.uStyle.value !== 3) m.uniforms.uAccent.value.setRGB(...K.acc); }); R.set('uDis', 1); R.set('uGl', 1); R.play('both', type === 'gun' ? 'Pistol_Idle_Loop' : 'Sword_Idle', { fade: .01, restart: true });
     this.face(G.player.p, 99); G.fx.burst(this.center, 14, 5, K.fx || RED, { g: -2, life: .7, up: 0 });
   }
@@ -86,9 +90,14 @@ export class Foe {
     if (!this.alive || this.st === 'dead') return; const col = this.K.fx || RED;
     if (this.sh > 0) { // the shield stops anything from the front that isn't heavy
       const soft = src === 'blade' || src === 'bullet' || src === 'petal'; if (soft && this.st !== 'stun' && dir.x * this.fwd.x + dir.z * this.fwd.z < -.15) { this.sh -= d; this.shM.uniforms.uHitS.value = 1; c.copy(this.center).addScaledVector(this.fwd, .8); G.fx.star(c, 1.6, col, .14); G.fx.sparks(c, this.fwd, 10); G.snd.shield(c); this.v.set(dir.x * 4, this.v.y, dir.z * 4); if (this.sh > 0) return; this.breakShield(); return; } if (!soft) this.breakShield(); }
+    if (src === 'parry') this.open = 1.3; // a parry leaves him open
+    if (src === 'blade' && this.ai === 'blade' && !(this.open > 0) && this.st !== 'swing' && this.st !== 'in' && this.st !== 'vanish' && dir.x * this.fwd.x + dir.z * this.fwd.z < -.15) { // sword against sword: cut after cut gets blocked more and more
+      const pb = clamp((this.K.block ?? .22) + (this.spam || 0) * .16, 0, .82) * (G.diff.block ?? 1); this.spam = (this.spam || 0) + 1;
+      if (Math.random() < pb) { c.copy(this.center).addScaledVector(this.fwd, .7); G.fx.star(c, 1.5, [1, .92, .7], .12); G.fx.sparks(c, this.fwd, 14); G.snd.shield(c, 1.5); this.hit = .35; this.v.set(dir.x * 3.5, this.v.y, dir.z * 3.5); if (this.st === 'stun') { this.st = 'move'; this.t = 0; } this.cd = Math.min(this.cd, rand(.1, .45)); this.rig.play('both', 'Sword_Attack', { key: 'blk', from: .27, to: .34, speed: .35, hold: true, fade: .04, restart: true }); G.onBlock?.(this); return; } }
     this.hp -= d; this.hit = 1; const fx = G.fx, p = this.center; if (this.st === 'vanish') this.rig.set('uDis', 0); fx.burst(p, 12, 9, col, { vx: dir.x * 7, vy: dir.y * 5, vz: dir.z * 7, s1: .08 }); fx.star(p, src === 'blade' ? 1.9 : 1.1, HOT, .13); if (src === 'blade') fx.sparks(p, dir, 12);
     if (this.hp <= 0) return this.kill(dir, src); if (this.type === 'heavy' && src !== 'slam' && this.hp > this.max * .35 && Math.random() < .6) return;
-    this.st = 'stun'; this.t = 0; this.laser = 0; this.warn = 0; this.v.set(dir.x * 7, Math.max(2.5, dir.y * 6), dir.z * 7); this.rig.play('both', Math.random() < .5 ? 'Hit_Chest' : 'Hit_Head', { hold: true, fade: .04, restart: true });
+    if (this.K.big ? src !== 'slam' && src !== 'parry' : this.K.quick && src !== 'parry' && (this.tough > 0 || this.st === 'swing' && Math.random() < .5)) { this.v.x += dir.x * 2; this.v.z += dir.z * 2; return; } // the strong ones are not stopped by a cut
+    this.tough = 1.5; this.st = 'stun'; this.t = 0; this.laser = 0; this.warn = 0; this.v.set(dir.x * 7, Math.max(2.5, dir.y * 6), dir.z * 7); this.rig.play('both', Math.random() < .5 ? 'Hit_Chest' : 'Hit_Head', { hold: true, fade: .04, restart: true });
   }
   breakShield() { this.sh = 0; this.shd.visible = false; c.copy(this.center).addScaledVector(this.fwd, .8); G.fx.burst(c, 34, 12, this.K.fx || RED, { life: .9, s1: .14 }); G.fx.ring(c, this.fwd, 3.2, this.K.fx || RED, .35); G.snd.shield(c, .6); G.snd.zap(c); this.st = 'stun'; this.t = -.6; this.warn = 0; this.rig.play('both', 'Hit_Chest', { hold: true, fade: .04, restart: true, speed: .7 }); }
   kill(dir, src) {
@@ -98,13 +107,14 @@ export class Foe {
   muzzle() { const h = this.rig.bones.handR; this.muz.setFromMatrixPosition(h.matrixWorld).addScaledVector(this.fwd, .32 * this.K.scale); this.muz.y += .04; }
   edgeAhead(d) { return this.center.y - this.b.hy - floorAt(this.center.x + d.x * 1.6, this.center.z + d.z * 1.6, this.center.y) > 2.2; }
   update(dt) {
-    const R = this.rig, P = G.player, p = this.center, v = this.v, K = this.K; this.t += dt; this.hit = Math.max(0, this.hit - dt * 7); R.set('uHit', this.hit); if (this.sh > 0) this.shM.uniforms.uHitS.value = Math.max(0, this.shM.uniforms.uHitS.value - dt * 5);
+    const R = this.rig, P = G.player, p = this.center, v = this.v, K = this.K; this.t += dt; this.hit = Math.max(0, this.hit - dt * 7); R.set('uHit', this.hit); this.spam = Math.max(0, (this.spam || 0) - dt * .8); this.open = Math.max(0, (this.open || 0) - dt); this.tough = Math.max(0, (this.tough || 0) - dt); if (this.sh > 0) this.shM.uniforms.uHitS.value = Math.max(0, this.shM.uniforms.uHitS.value - dt * 5);
     if (this.st === 'dead') { v.y -= 22 * dt; moveBody(this.b, dt); v.x *= 1 - 2 * dt; v.z *= 1 - 2 * dt; R.set('uDis', clamp((this.t - .15) / .75, 0, 1)); R.set('uGl', clamp(this.t, 0, .6)); if (this.t > .95) { this.root.visible = false; this.st = 'off'; return; } return this.pose(dt); }
     const dx = P.p.x - p.x, dy = P.p.y - p.y, dz = P.p.z - p.z, dist = Math.hypot(dx, dy, dz), hd = Math.hypot(dx, dz); const dir = b.set(dx, 0, dz).normalize().clone();
     this.cd -= dt; let gx = 0, gz = 0, clip = null, spd = 1; const grounded = this.b.hit?.y === 1; this.gl = damp(this.gl, 0, 5, dt); if (Math.random() < dt * .35) this.gl = .5;
     if (this.st === 'in') { R.set('uDis', clamp(1 - this.t / .55, 0, 1)); if (this.t > .6) { this.st = 'move'; R.set('uDis', 0); } }
     else if (this.st === 'stun') { v.x = damp(v.x, 0, 3, dt); v.z = damp(v.z, 0, 3, dt); if (this.t > .42) { this.st = 'move'; this.cd = Math.max(this.cd, .5); } }
     else if (P.dead) { clip = 'Idle_Loop'; }
+    else if (this.post && !this.post.hot && this.st === 'move') { this.face(P.p, dt * 4); } // a guard waits on his platform
     else if (this.ai === 'blade') this.blade(dt, dir, dist, hd, dy, grounded, o => { gx = o.x; gz = o.z; });
     else this.shooter(dt, dir, dist, hd, dy, o => { gx = o.x; gz = o.z; });
     if (this.st === 'move') for (const o of G.foes) { if (o === this || !o.alive || o.type === 'drone' || !o.b) continue; const ox = p.x - o.center.x, oz = p.z - o.center.z, od = Math.hypot(ox, oz); if (od < 1.7 && Math.abs(p.y - o.center.y) < 2) { const k = (1.7 - od) * 4.5, an = this.ph0 ??= Math.random() * 6.283; gx += od > .05 ? ox / od * k : Math.cos(an) * k; gz += od > .05 ? oz / od * k : Math.sin(an) * k; } } // nobody stands inside anybody else
@@ -131,14 +141,14 @@ export class Foe {
     }
   }
   blade(dt, dir, dist, hd, dy, grounded, go) {
-    const P = G.player, p = this.center, R = this.rig;
+    const P = G.player, p = this.center, R = this.rig, K_ = this.K;
     if (this.type === 'stalk') { this.trick -= dt;
       if (this.st === 'move' && this.trick <= 0 && this.cd <= .2 && dist > 5.5 && dist < 60) { this.trick = rand(2.2, 4); this.v.set(0, this.v.y, 0); this.t = 0; this.did = false; if (Math.random() < .6 || dist > 34) { this.st = 'vanish'; G.snd.blink(p); G.fx.burst(p, 16, 6, this.K.fx, { g: -2, life: .6 }); } else { this.st = 'throw'; G.snd.warn(p); R.play('both', 'Sword_Attack', { key: 'wind', from: .05, to: .27, speed: .6, hold: true, fade: .08, restart: true }); } return; }
       if (this.st === 'vanish') { if (!this.did) { R.set('uDis', clamp(this.t / .26, 0, 1)); if (this.t > .3) { this.did = true; const q = spotNear(2.6, 3.6, { yaw: P.yaw + Math.PI, arc: .8, tol: 3.2, up: 2, lead: .15 }) || spotNear(3, 6, { arc: 3, tol: 4 }); if (q) p.set(q[0], q[1] + this.b.hy + .03, q[2]); this.v.set(0, 0, 0); this.face(P.p, 99); this.t = 0; G.fx.ring(p.clone(), UP, 2, this.K.fx, .3); G.snd.warn(p); } } else { R.set('uDis', clamp(1 - this.t / .22, 0, 1)); if (this.t > .24) { R.set('uDis', 0); this.st = 'move'; this.cd = .1; } } return; }
       if (this.st === 'throw') { this.face(P.p, dt * 10); this.warn = this.t < .42 ? this.t / .42 : 0; if (!this.did && this.t > .42) { this.did = true; R.play('both', 'Sword_Attack', { key: 'cut', from: .27, to: .62, speed: 1.6, hold: true, fade: .03, restart: true }); const o = this.muz.set(p.x + this.fwd.x * .6, p.y + .4, p.z + this.fwd.z * .6).clone(), w = c.copy(P.p).addScaledVector(P.v, clamp(dist / 46, 0, .5) * G.diff.lead).sub(o).normalize().clone(); for (let i = -1; i < 2; i++) { const q = i * .09, cs = Math.cos(q), sn = Math.sin(q); fire(o, c.set(w.x * cs - w.z * sn, w.y, w.x * sn + w.z * cs), 44, { by: this, dmg: 6, s: .07 }); } G.snd.zap(p); } if (this.t > .8) { this.st = 'move'; this.cd = .5; } return; }
     }
     if (this.st === 'move') {
-      this.face(P.p, dt * 9); if (dist < 3.1 && this.cd <= 0) { this.st = 'swing'; this.t = 0; this.did = false; G.snd.warn(p); this.v.set(0, this.v.y, 0); R.play('both', 'Sword_Attack', { key: 'wind', from: .05, to: .27, speed: .55, hold: true, fade: .08, restart: true }); return; }
+      const rch = K_.reach || 1; this.face(P.p, dt * 9); if (dist < 3.1 * rch && this.cd <= 0) { this.st = 'swing'; this.t = 0; this.did = false; G.snd.warn(p); this.v.set(0, this.v.y, 0); R.play('both', 'Sword_Attack', { key: 'wind', from: .05, to: .27, speed: .55, hold: true, fade: .08, restart: true }); return; }
       if (grounded && this.cd <= 0 && (dy > 2.2 || hd > 13) && dist < 46) { const T_ = clamp(dist / 26, .55, 1.25); this.st = 'leap'; this.t = 0; this.v.set((P.p.x + P.v.x * .25 - p.x) / T_, (dy + 1) / T_ + 13 * T_, (P.p.z + P.v.z * .25 - p.z) / T_); this.T = T_; this.cd = 2.2; R.play('both', 'Jump_Start', { from: .3, to: 1.2, speed: 1.4, hold: true, fade: .08, restart: true }); G.fx.ring(c.set(p.x, p.y - .9, p.z), UP, 2.2, RED, .35); G.snd.jump(.7); return; }
       if (dy > 14 && dist > 44) { if (hd < 11) { const d = c.copy(dir).negate().clone(); if (!this.edgeAhead(d)) go(d.multiplyScalar(this.K.speed * .5)); } else if (hd > 19 && !this.edgeAhead(dir)) go(c.copy(dir).multiplyScalar(this.K.speed * .8)); }
       else if (dist > 2.4) { if (this.edgeAhead(dir)) go(c.set(0, 0, 0)); else go(c.copy(dir).multiplyScalar(this.K.speed * (dist > 8 ? 1 : .8))); } 
@@ -146,8 +156,8 @@ export class Foe {
     else if (this.st === 'swing') {
       this.warn = this.t < .44 ? clamp(this.t / .3, 0, 1) : 0; if (this.t < .36) this.face(P.p, dt * 10);
       if (!this.did && this.t > .46) { this.did = true; this.v.copy(this.fwd).multiplyScalar(9); R.play('both', 'Sword_Attack', { key: 'cut', from: .27, to: .62, speed: 1.6, hold: true, fade: .03, restart: true }); G.snd.swing(.75); m4.lookAt(c.set(0, 0, 0), this.fwd, UP); const q = new T.Quaternion().setFromRotationMatrix(m4).multiply(new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0))); G.fx.arc(c.copy(p).addScaledVector(this.fwd, .5).setY(p.y + .3), q, 2.4, [1, .14, .05]); }
-      if (this.did && !this.done && this.t > .52) { this.done = true; if (dist < 3.2 && a.set(P.p.x - p.x, 0, P.p.z - p.z).normalize().dot(this.fwd) > 0) { if (P.guard) { P.parry(1); this.hurt(1, a.copy(this.fwd).negate().clone(), 'parry'); this.t = -.5; return; } if (!P.dodge) P.hurt(13, this.fwd); } }
-      if (this.t > .95) { this.st = 'move'; this.t = 0; this.done = false; this.cd = rand(.4, 1.3) * G.diff.aim; }
+      if (this.did && !this.done && this.t > .52) { this.done = true; if (dist < 3.2 * (K_.reach || 1) && a.set(P.p.x - p.x, 0, P.p.z - p.z).normalize().dot(this.fwd) > 0) { if (P.guard) { P.parry(1); this.hurt(1, a.copy(this.fwd).negate().clone(), 'parry'); this.t = -.5; return; } if (!P.dodge) P.hurt(13 * (K_.dmg || 1), this.fwd); } }
+      if (this.t > .95) { this.st = 'move'; this.t = 0; this.done = false; this.cd = rand(.4, 1.3) * G.diff.aim * (K_.quick || 1); }
     }
     if (this.st !== 'swing') this.done = false;
   }

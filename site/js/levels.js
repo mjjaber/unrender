@@ -128,3 +128,29 @@ level({ id: 'long', name: 'The Long Way Up', line: 'Green, trains, towers, rings
   wall(E, 1, u + 350, u + 446, 299, 32, { path: [[28, 15], [72, 17]] });
   hoop(at(E, u + 470, 0, 319), at(E, u + 640, 0, 406), 2.4, { stage: 4, r: 9, yaw: E.yaw }); deck(E, u + 640, 0, 402, 18, 18, on(E, u + 640, 0, 0, 1), 'The second crown');
 });
+
+// ---------- 9. Updraft: a staircase of walls, and every flight ends straight up ----------
+level({ id: 'updraft', name: 'Updraft', line: 'Three flights of walls. Each one ends in a climb straight up.', par: 57, silver: 1.5, track: 3, sky: 1, falls: true, tint: [.36, .80, 1], cols: [[.36, .80, 1], [.62, .50, 1], [1, .44, .86]] }, () => {
+  let F = way(700, 60, 1, 0, 0), y = 150; deck(F, 0, 0, y, 17, 17, F, 'Updraft', 'Run the walls, then straight up the last one.'); const N_ = ['Second flight', 'Third flight', 'Top of the stairs'], T_ = ['The other side now.', 'Do not look down.', ''];
+  for (let k = 0; k < 3; k++) { const m = k % 2 ? -1 : 1;
+    wall(F, m, 30, 142, y - 7, 32, { bo: [[62, 106, 9, 25]], path: [[10, 14], [62, 17], [110, 17]] });
+    wall(F, -m, 168, 324, y - 4, 36, { hot: [[78, 90, 19, 37]], bo: [[100, 138, 8, 24]], path: [[30, 16], [78, 11], [100, 15], [138, 16]] });
+    wall(F, m, 376, 530, y - 2, 38, { hot: [[68, 78, -1, 13, 12, 4]], bo: [[98, 132, 14, 30]], path: [[16, 16], [68, 21], [132, 22]] });
+    face(F, 612, -15, 15, y - 8, 96, { bo: [[5, 25, 26, 44]], hot: k ? [[0, 15, 62, 67], [15, 30, 80, 85]] : [[0, 15, 62, 67]], path: k ? [[15, 14], [15, 46], [23, 62], [8, 80], [15, 90]] : [[15, 14], [15, 46], [23, 62], [22, 90]] });
+    const N = on(F, 637, 0, m, (k + 1) % 3); y += 86; deck(F, 636, 0, y, 21, 19, N, N_[k], T_[k]); F = N; }
+});
+
+// ---------- 10. Spindle: five towers, one on top of the other ----------
+level({ id: 'spindle', name: 'Spindle', line: 'Five towers, each one higher. Round and round, all the way up.', par: 52, silver: 1.5, track: 6, sky: 0, tint: [.72, .44, 1], cols: [[.72, .44, 1], [.36, .72, 1], [1, .40, .84]] }, () => {
+  let F = way(800, 600, 0, -1, 0), top = 160; deck(F, 0, 0, 160, 13, 13, F, 'Spindle', 'Five towers. The way out is always at the top.');
+  const hotA = i => i === 1 ? [[2, 26, 34, 38], [2, 26, 78, 82]] : i === 2 ? [[2, 26, 42, 46]] : [], S = [[84, {}], [100, { turn: -1, hot: hotA }], [112, { rise: 11, bo: (i, o) => i === 0 ? [[o + 1, o + 29, 42, 58]] : i === 2 ? [[2, 30, 60, 78]] : [], hot: i => i === 1 ? [[2, 28, 41, 45], [2, 28, 88, 92]] : [] }], [100, { turn: -1, hot: hotA }], [112, { rise: 11, bo: (i, o) => i === 0 ? [[o + 1, o + 29, 42, 58]] : i === 2 ? [[2, 30, 60, 78]] : [], hot: i => i === 1 ? [[2, 28, 41, 45], [2, 28, 88, 92]] : [] }]];
+  const N_ = ['Two', 'Three', 'Four', 'Five', 'The point of the spindle']; let prev = 160;
+  S.forEach(([h, o], k) => { const t = tube(F, k ? 25 : 16, 40, top - 8, h, k % 3, o), N = way(t.x, t.z, 0, -1, (k + 1) % 3); deck(N, 0, 0, t.top + 1, k === 4 ? 9 : 8, k === 4 ? 9 : 8, N, N_[k], '', { low: prev - 26 }); prev = top; top = t.top; F = N; });
+});
+
+// ---------- 11. Sheer: nothing but straight up ----------
+level({ id: 'sheer', name: 'Sheer', line: 'Three cliffs of light, one on top of the other. Straight up.', par: 31, silver: 1.5, track: 1, sky: 2, falls: true, tint: [1, .40, .84], cols: [[1, .40, .84], [.36, .80, 1], [.66, .46, 1]] }, () => {
+  const A = way(140, 420, 1, 0, 0); deck(A, 0, 0, 140, 20, 14, A, 'Sheer', 'Run at the wall and keep going up.'); let u = 34, V = 140;
+  const U_ = [[124, { hot: [[0, 13, 40, 45], [11, 24, 72, 77], [0, 13, 104, 109]], path: [[14, 18], [18, 40], [18, 50], [6, 72], [6, 82], [18, 104], [16, 132]] }, 'Higher', 'Green goes up fast.'], [156, { hot: [[0, 11, 38, 43], [13, 24, 66, 71]], bo: [[4, 20, 88, 124]], path: [[12, 16], [18, 38], [18, 46], [6, 66], [6, 76], [12, 90], [12, 160]] }, 'Highest', 'The red moves on this one.'], [176, { hot: [[0, 15, 48, 53], [9, 24, 84, 89], [0, 8, 128, 133, 16, 3.6]], path: [[12, 18], [20, 46], [20, 58], [4, 82], [5, 96], [12, 116], [12, 180]] }, 'Nothing above you', '']];
+  U_.forEach(([H, up, n, t], k) => { const N = on(A, 0, 0, 0, (k + 1) % 3); face(N, u, -12, 12, V - 14, H + 16, up); deck(N, u + 2 * TH + 20, 0, V + H, 20, 14, N, n, t, { low: V - 24 }); u += 2 * TH + 40 + 14; V += H; });
+});
