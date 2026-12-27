@@ -251,10 +251,10 @@ i.gold,.medal.gold{color:#ffd36b!important}i.silver,.medal.silver{color:#dfe9f2!
 
 <section id="menu" class="panel"><button id="film" hidden>Watch the intro</button><div class="in">
   <h1 data-t="UNRENDER"><span>UNRENDER</span></h1>
-  <p>Fight the bots, and a hunter comes for you. Beat all three hunters, and the city is yours. Or run the Skywalls: eleven levels of walls in the sky, with guards on every platform.</p>
+  <p>Roam the city in peace. Run the Skywalls: eleven levels of walls in the sky, with guards near the top. Or start the hunt: three rounds of bots, each with a hunter at the end.</p>
   <div class="load"><i id="bar"></i></div>
   <div class="seg diff" role="group" aria-label="Difficulty"><button data-d="story">Story</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div>
-  <div class="go"><button id="play" disabled>Loading</button><button id="climb" class="alt" disabled>Skywalls</button><button id="full" class="alt fsb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div>
+  <div class="go"><button id="play" disabled>Loading</button><button id="climb" class="alt" disabled>Skywalls</button><button id="hunt" class="alt" disabled>Hunt</button><button id="full" class="alt fsb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div>
   <p id="padmsg" hidden></p>
   <p id="cont" hidden>Your progress is saved. Play picks up from there.</p>
   <p id="err"></p>
@@ -275,9 +275,14 @@ i.gold,.medal.gold{color:#ffd36b!important}i.silver,.medal.silver{color:#dfe9f2!
   </dl>
 </div></section>
 
+<section id="fell" class="panel" hidden><div class="in">
+  <h2>You fell into the city</h2>
+  <p>Go back up to your last checkpoint, or leave the level and roam the city?</p>
+  <div class="go"><button id="fback">Back to checkpoint</button><button id="froam" class="alt">Roam the city</button></div>
+</div></section>
 <section id="pause" class="panel" hidden><div class="in">
   <h2>Paused</h2>
-  <div class="go"><button id="resume">Resume</button><button id="retry" class="alt" hidden>Try again</button><button id="climb2" class="alt">Skywalls</button><button id="restart" class="alt">Start over</button><button id="full2" class="alt fsb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div>
+  <div class="go"><button id="resume">Resume</button><button id="retry" class="alt" hidden>Try again</button><button id="climb2" class="alt">Skywalls</button><button id="hunt2" class="alt">Start the hunt</button><button id="restart" class="alt">Start over</button><button id="full2" class="alt fsb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div>
   <div class="opts">
     <div id="armsb">Weapons found: <b id="armsn"></b><div class="seg" id="arms" style="margin-top:6px"></div></div>
     <div class="sl">

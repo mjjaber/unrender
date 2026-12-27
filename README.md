@@ -20,6 +20,8 @@ On a phone the game is always in landscape, even with the rotation lock on. The 
 | 2 | 15: spiders that leap, ninjas that vanish | Tetsu, the Iron Oni |
 | 3 | 20: shield guards, heavy gunners, diving bombers | The Warden |
 
+The city is quiet when you start: nobody attacks until you choose Hunt in the menu, or Start the hunt in the pause menu. If you land in the city in the middle of a level, the game asks whether to go back to your checkpoint or to roam.
+
 You can't outrun a hunter: they follow you across the whole city. Each hunter you beat gives you new powers. The game remembers the round you reached.
 
 ## The Skywalls
@@ -40,7 +42,7 @@ Long walls hang in the air above the city. There are eleven levels, all open fro
 | Spindle | Five towers, one on top of the other |
 | Sheer | Three cliffs of light, straight up |
 
-Every platform is held by guards: ninja bots first, then elites, and a mini boss on every third platform and at the end. You can run past them. But a platform only becomes your checkpoint when its guards are down, so if you fall you go back to the last one you won. The clock waits while you stand on a guarded platform. Sword bots block more and more when you only spam the attack, so parry them or dodge and hit back.
+The first half of every level is only for running. From the middle on, the platforms are held by guards: ninja bots first, then elites, and a mini boss on every third platform and at the end. You can run past them. But a platform only becomes your checkpoint when its guards are down, so if you fall you go back to the last one you won. The clock waits while you stand on a guarded platform. Sword bots block more and more when you only spam the attack, so parry them or dodge and hit back.
 
 A fall takes you back to the last platform and costs nothing but time. Each level has bronze, silver and gold times, and your best run comes along as a golden light to race. Reaching the crown gives you a third jump in the air. More long walls float all over the city, just for running.
 

@@ -24,10 +24,12 @@ export class Director {
   get R() { return ROUNDS[this.round]; }
   /** How many powers he has. */
   get done() { return this.stage === 'end' || this.stage === 'giant' ? 5 : COUNT[Math.min(this.round, 3)]; }
-  get calm() { return this.stage === 'end'; }
+  get calm() { return this.stage === 'end' || this.stage === 'roam'; }
+  /** The player asks for the fight: the rounds start, or go on where they stopped. */
+  hunt() { if (this.stage !== 'roam' && this.stage !== 'end' && this.stage !== 'ready') return false; this.round = Math.min(this.round, 2); this.set('bots'); return true; }
   set(s) { this.stage = s; this.t = 0; this.told = false; this.kills = s === 'bots' ? 0 : this.kills || 0; this.amb = .2; }
   /** Called when play begins. */
-  begin() { if (this.stage !== 'ready') return; this.round = Math.min(this.round, 2); this.set('bots'); }
+  begin() { if (this.stage !== 'ready') return; this.round = Math.min(this.round, 2); this.set(G.autoHunt ? 'bots' : 'roam'); /* the city is quiet until he asks for the hunt */ }
   tell(t, s) { if (!this.told) { this.told = true; G.banner(t, s, 3.5); } }
 
   // ---------- bots ----------
@@ -68,13 +70,13 @@ export class Director {
     else if (this.stage === 'boss') { heat = 1; if (!this.boss?.alive && this.boss?.st === 'off') this.arrive(); }
     else if (this.stage === 'clear') { heat = .5; if (this.t > .7) this.tell(this.beat, this.gift); if (this.t > 5) { if (this.round >= 3) this.giantDown(); /* the last hunter was the end of it */ else this.set('bots'); } }
     else if (this.stage === 'giant') { heat = .8; if (this.t > .3 && !P.dead) { this.tell('Ashmaw has found you', G.inp?.thumbs ? 'Get on a roof. Defense stops his fire.' : 'Get on a roof. He follows wherever you go.'); if (this.t > 1.2 && !P.dead && !G.sun.on) { if (G.cars?.ride && P.speed > 60) return; G.sun.start(true); G.onGiant?.(); } } }
-    else if (this.stage === 'end') { const n = this.bots(dt, { kinds: ['gun', 'blade', 'stalk', 'crawl', 'guard'], sky: 'drone' }, 3, 3, true); heat = n ? .62 : clamp(P.speed / 60, .12, .45); }
+    else if (this.stage === 'end' || this.stage === 'roam') heat = clamp(P.speed / 60, .12, .45); // nobody comes for him
     G.snd.heat = lerp(G.snd.heat, heat, 1 - Math.exp(-1.2 * dt));
   }
   /** He died. The round goes on where it stopped. */
   fell() { if (this.stage === 'bots' || this.stage === 'end') { this.foes.clear(); this.amb = 1.4; } else if (this.boss?.alive) { const b = this.boss; b.hp = Math.min(b.max, b.hp + b.max * .08); } }
   markers() { if (this.boss?.alive) return [{ p: this.boss.center, boss: true }]; if (this.stage === 'bots') return this.foes.all.filter(e => e.alive && !e.boss).map(e => ({ p: e.center, bot: true })); return []; }
-  goal() { const r = `Round ${this.round + 1} of 3`; return this.stage === 'end' ? 'The city is yours' : this.stage === 'bots' ? `${r}: ${this.kills} of ${this.R.need} bots` : this.stage === 'hunt' || this.stage === 'boss' ? `${r}: beat ${this.foes[this.R.boss].name.split(',')[0]}` : this.stage === 'clear' ? `Round ${this.round} of 3 complete` : this.stage === 'giant' ? 'Last fight: Ashmaw' : ''; }
+  goal() { const r = `Round ${this.round + 1} of 3`; return this.stage === 'roam' ? 'Free roam' : this.stage === 'end' ? 'The city is yours' : this.stage === 'bots' ? `${r}: ${this.kills} of ${this.R.need} bots` : this.stage === 'hunt' || this.stage === 'boss' ? `${r}: beat ${this.foes[this.R.boss].name.split(',')[0]}` : this.stage === 'clear' ? `Round ${this.round} of 3 complete` : this.stage === 'giant' ? 'Last fight: Ashmaw' : ''; }
   save() { return { round: this.stage === 'end' ? 0 : this.round, wins: this.wins }; }
   restore(d) { this.wins = d.wins || 0; this.round = clamp(d.round | 0, 0, 2); /* Ashmaw never opens a game: whoever stopped in front of him meets the last hunter again first */ for (let i = 0; i < [0, 2, 4, 5][this.round]; i++) { this.anchors[i].state = 'done'; this.anchors[i].t = 9; } }
 }

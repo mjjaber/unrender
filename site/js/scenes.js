@@ -10,7 +10,7 @@ const V3 = T.Vector3, a = new V3(), b = new V3(), UP = new V3(0, 1, 0), $ = id =
 
 /** What Juno says while he plays. Each once. */
 const RADIO = {
-  start: ["You made it! Thank you for coming.", "Something is deleting our city, and it sends bots. Fight them!"],
+  start: ["You made it! Thank you for coming.", "Look around first. When you want a fight, start the hunt from the menu."],
   kuroha: ["That was one of our three guards. We built them, remember?", "Something changed them. Be careful."],
   tetsu: ["I found it. The cleaner we wrote took over our guards.", "It was made for old files. Now it deletes everything."],
   warden: ["That was the last guard. The cleaner has nobody left!", "The way out is open. Take off your headset. I'll find you."],
